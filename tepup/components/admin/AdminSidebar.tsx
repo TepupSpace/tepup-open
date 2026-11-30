@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
   LayoutDashboard,
-  FolderTree,
   BookOpen,
   Library,
   Users,
@@ -89,16 +88,12 @@ const menuGroups = [
     label: 'Nội dung học',
     items: [
       {
-        title: 'Danh mục',
-        href: '/admin/categories',
-        icon: FolderTree,
-        minRole: 'ADMIN' as const,
-      },
-      {
-        title: 'Khóa học',
+        // Danh mục và khoá học quản lý chung một trang (sắp xếp, chuyển danh mục).
+        title: 'Khóa học & danh mục',
         href: '/admin/courses',
         icon: BookOpen,
         minRole: 'ADMIN' as const,
+        alsoMatches: ['/admin/categories'],
       },
       {
         // Một chỗ cho mọi loại mục: chủ đề, nguồn, thuật ngữ, viết tắt, công cụ, bài đọc
@@ -332,7 +327,8 @@ export default function AdminSidebar() {
                     {group.items.map((item) => {
                       const isActive =
                         pathname === item.href ||
-                        (item.href !== '/admin' && pathname.startsWith(item.href));
+                        (item.href !== '/admin' && pathname.startsWith(item.href)) ||
+                        ('alsoMatches' in item && (item.alsoMatches as string[]).some((p) => pathname.startsWith(p)));
                       const Icon = item.icon;
 
                       return (

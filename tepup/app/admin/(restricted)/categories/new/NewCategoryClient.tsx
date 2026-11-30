@@ -47,7 +47,7 @@ export default function NewCategoryClient() {
         return;
       }
 
-      router.push('/admin/categories');
+      router.push('/admin/courses');
     } catch (err) {
       console.error('Error creating category:', err);
       setError('Đã xảy ra lỗi khi tạo danh mục');
@@ -60,7 +60,7 @@ export default function NewCategoryClient() {
     <div className="max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <BackLink href="/admin/categories" label="Quay lại danh sách danh mục" />
+        <BackLink href="/admin/courses" label="Quay lại khóa học & danh mục" />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Thêm danh mục mới</h1>
           <p className="text-gray-600 mt-1">Tạo một danh mục mới cho khóa học</p>
@@ -131,7 +131,7 @@ export default function NewCategoryClient() {
           {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
             <Link
-              href="/admin/categories"
+              href="/admin/courses"
               className="staff-btn staff-btn--ghost"
             >
               Hủy

@@ -55,9 +55,10 @@ const ACTION_LABELS: Record<AuditAction, string> = {
   FLAG_RESOLVED: 'Gỡ cờ bảo trì',
   ANALYTICS_LEARNERS_LISTED: 'Xem danh sách người học (số liệu)',
   ANALYTICS_JOURNEY_VIEWED: 'Xem hành trình một người học',
+  CATALOG_REORDERED: 'Sắp xếp danh mục và khoá học',
 };
 
-const TARGET_TYPES = ['USER', 'COURSE', 'LESSON', 'LEVEL', 'CHAPTER', 'LIBRARY_ENTRY', 'CONTRIBUTION', 'REVIEW_REQUEST', 'COMMENT', 'REVISION', 'FLAG', 'ANALYTICS'];
+const TARGET_TYPES = ['USER', 'COURSE', 'LESSON', 'LEVEL', 'CHAPTER', 'LIBRARY_ENTRY', 'CONTRIBUTION', 'REVIEW_REQUEST', 'COMMENT', 'REVISION', 'FLAG', 'ANALYTICS', 'CATALOG'];
 
 const EMPTY: Filters = { action: '', actor: '', targetType: '', targetId: '' };
 

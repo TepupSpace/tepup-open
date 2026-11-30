@@ -1,7 +1,6 @@
-import CategoriesClient from './CategoriesClient';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Danh mục' };
-
+// Danh mục được quản lý chung với khoá học ở /admin/courses (trang gộp).
 export default function Page() {
-  return <CategoriesClient />;
+  redirect('/admin/courses');
 }

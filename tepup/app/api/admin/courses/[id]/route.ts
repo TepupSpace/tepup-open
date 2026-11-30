@@ -124,6 +124,16 @@ export async function PUT(
       await lockCourse(tx, id);
       const before = await tx.course.findUnique({ where: { id }, select: { isActive: true, createdById: true } });
       const outlineBefore = await buildOutline(tx, id);
+      // Đổi danh mục ở form sửa khoá: đặt khoá xuống cuối danh mục mới, để nó không
+      // chen vào giữa thứ tự đã sắp ở trang Khóa học & danh mục.
+      let movedSortOrder: number | undefined;
+      if (categoryId) {
+        const current = await tx.course.findUnique({ where: { id }, select: { categoryId: true } });
+        if (current && current.categoryId !== categoryId) {
+          const lastInTarget = await tx.course.aggregate({ where: { categoryId }, _max: { sortOrder: true } });
+          movedSortOrder = (lastInTarget._max.sortOrder ?? -1) + 1;
+        }
+      }
       const updated = await tx.course.update({
         where: { id },
         data: {
@@ -135,7 +145,7 @@ export async function PUT(
           isNew: isNew ?? false,
           imageUrl: imageField(imageUrl),
           isActive: isActive ?? true,
-          sortOrder: sortOrder ?? undefined,
+          sortOrder: movedSortOrder ?? sortOrder ?? undefined,
         },
         include: {
           category: {

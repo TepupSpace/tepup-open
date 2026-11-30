@@ -56,6 +56,7 @@ app/
   (auth)/               login, register(-contributor), banned, feature-request
   (marketing)/          contributor-guide (+ /block-demo showing every interactive block)
   admin/                layout = REVIEWER+ (contributors → /contributor); (restricted)/ = requireAdmin(); reviews/ & settings/ sit outside it
+                        (restricted)/courses = "Khóa học & danh mục" (one page; drag/↑↓ order + move category → PUT /api/admin/catalog/reorder, full tree); /admin/categories redirects there
   contributor/          dashboard, drafts, submissions, reviews, courses (browse) + lesson/chapter/library hubs,
                         maintain/[courseId], review-requests, history, recent-changes, suggestions, flags, notifications
   dev/blocks/           block preview playground

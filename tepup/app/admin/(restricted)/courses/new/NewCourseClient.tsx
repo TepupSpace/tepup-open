@@ -24,7 +24,7 @@ interface Category {
   color?: string;
 }
 
-export default function NewCourseClient() {
+export default function NewCourseClient({ initialCategoryId }: { initialCategoryId?: string } = {}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,7 +52,9 @@ export default function NewCourseClient() {
       if (data.data) {
         setCategories(data.data);
         if (data.data.length > 0) {
-          setFormData((prev) => ({ ...prev, categoryId: data.data[0].id }));
+          // "+ Thêm khóa học" trên một danh mục ở trang gộp gửi ?categoryId= để chọn sẵn.
+          const preset = data.data.find((c: Category) => c.id === initialCategoryId);
+          setFormData((prev) => ({ ...prev, categoryId: (preset ?? data.data[0]).id }));
         }
       }
     } catch (err) {

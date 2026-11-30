@@ -166,7 +166,7 @@ export default async function AdminDashboard() {
       title: 'Danh mục',
       count: stats.categories,
       icon: FolderTree,
-      href: '/admin/categories',
+      href: '/admin/courses',
     },
     {
       title: 'Khóa học',
