@@ -35,7 +35,8 @@ export type AuditAction =
   // (AuditLog không xoá được, sẽ sống lâu hơn hạn 365 ngày của dữ liệu học).
   | 'ANALYTICS_LEARNERS_LISTED'
   | 'ANALYTICS_JOURNEY_VIEWED'
-  | 'CATALOG_REORDERED';
+  | 'CATALOG_REORDERED'
+  | 'STORIES_REORDERED';
 
 export interface AuditInput {
   actorId: string | null;

@@ -184,7 +184,7 @@ export default async function AdminDashboard() {
       title: 'Nhân vật',
       count: stats.characters,
       icon: Users,
-      href: '/admin/characters',
+      href: '/admin/stories',
     },
     {
       title: 'Câu chuyện',

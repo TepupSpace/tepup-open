@@ -20,7 +20,7 @@ interface Character {
   name: string;
 }
 
-export default function NewStoryClient() {
+export default function NewStoryClient({ initialCharacterId }: { initialCharacterId?: string } = {}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +47,9 @@ export default function NewStoryClient() {
       if (data.data) {
         setCharacters(data.data);
         if (data.data.length > 0) {
-          setFormData((prev) => ({ ...prev, characterId: data.data[0].id }));
+          // "+ Thêm câu chuyện" trên một nhân vật ở trang gộp gửi ?characterId= để chọn sẵn.
+          const preset = data.data.find((c: { id: string }) => c.id === initialCharacterId);
+          setFormData((prev) => ({ ...prev, characterId: (preset ?? data.data[0]).id }));
         }
       }
     } catch (err) {
@@ -89,7 +91,7 @@ export default function NewStoryClient() {
     <div className="max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <BackLink href="/admin/stories" label="Quay lại danh sách câu chuyện" />
+        <BackLink href="/admin/stories" label="Quay lại nhân vật & câu chuyện" />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Thêm câu chuyện mới</h1>
           <p className="text-gray-600 mt-1">Tạo một câu chuyện học tập mới</p>

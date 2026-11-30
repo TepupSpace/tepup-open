@@ -94,9 +94,21 @@ export async function PUT(
       }
     }
 
+    // Đổi nhân vật ở form sửa: đặt câu chuyện xuống cuối danh sách của nhân vật mới, để nó
+    // không chen vào giữa thứ tự đã sắp ở trang Nhân vật & câu chuyện.
+    let movedSortOrder: number | undefined;
+    if (characterId) {
+      const current = await prisma.story.findUnique({ where: { id }, select: { characterId: true } });
+      if (current && current.characterId !== characterId) {
+        const last = await prisma.story.aggregate({ where: { characterId }, _max: { sortOrder: true } });
+        movedSortOrder = (last._max.sortOrder ?? -1) + 1;
+      }
+    }
+
     const story = await prisma.story.update({
       where: { id },
       data: {
+        sortOrder: movedSortOrder,
         slug: slug?.trim().toLowerCase(),
         characterId: characterId || undefined,
         title: title.trim(),

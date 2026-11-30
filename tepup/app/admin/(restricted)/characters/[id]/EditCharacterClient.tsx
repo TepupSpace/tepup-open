@@ -96,7 +96,7 @@ export default function EditCharacterClient({
         return;
       }
 
-      router.push('/admin/characters');
+      router.push('/admin/stories');
     } catch (err) {
       console.error('Error updating character:', err);
       setError('Đã xảy ra lỗi');
@@ -121,7 +121,7 @@ export default function EditCharacterClient({
     <div className="max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <BackLink href="/admin/characters" label="Quay lại danh sách nhân vật" />
+        <BackLink href="/admin/stories" label="Quay lại nhân vật & câu chuyện" />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Chỉnh sửa nhân vật</h1>
           <p className="text-gray-600 mt-1">Cập nhật thông tin nhân vật</p>
@@ -242,7 +242,7 @@ export default function EditCharacterClient({
           {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
             <Link
-              href="/admin/characters"
+              href="/admin/stories"
               className="staff-btn staff-btn--ghost"
             >
               Hủy

@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   BookOpen,
   Library,
-  Users,
   BookMarked,
   Settings,
   ChevronLeft,
@@ -71,16 +70,12 @@ const menuGroups = [
     label: 'Nội dung truyện',
     items: [
       {
-        title: 'Nhân vật',
-        href: '/admin/characters',
-        icon: Users,
-        minRole: 'ADMIN' as const,
-      },
-      {
-        title: 'Câu chuyện',
+        // Nhân vật và câu chuyện quản lý chung một trang (sắp xếp, chuyển nhân vật).
+        title: 'Nhân vật & câu chuyện',
         href: '/admin/stories',
         icon: BookMarked,
         minRole: 'ADMIN' as const,
+        alsoMatches: ['/admin/characters'],
       },
     ],
   },

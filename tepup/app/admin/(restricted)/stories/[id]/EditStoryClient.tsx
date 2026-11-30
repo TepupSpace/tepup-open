@@ -204,7 +204,7 @@ export default function EditStoryClient({
     <div className="max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <BackLink href="/admin/stories" label="Quay lại danh sách câu chuyện" />
+        <BackLink href="/admin/stories" label="Quay lại nhân vật & câu chuyện" />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Chỉnh sửa câu chuyện</h1>
           <p className="text-gray-600 mt-1">Cập nhật thông tin câu chuyện</p>

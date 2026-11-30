@@ -1,7 +1,6 @@
-import CharactersClient from './CharactersClient';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Nhân vật' };
-
+// Nhân vật được quản lý chung với câu chuyện ở /admin/stories (trang gộp).
 export default function Page() {
-  return <CharactersClient />;
+  redirect('/admin/stories');
 }
