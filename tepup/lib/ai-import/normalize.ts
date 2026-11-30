@@ -67,6 +67,8 @@ export function normalizeBlock(block: unknown): unknown {
       return { ...block, buckets: fillIds(block.buckets, 'b'), items: fillIds(block.items, 'i') };
     case 'image-bias-detector':
       return { ...block, regions: fillIds(block.regions, 'r') };
+    case 'listen':
+      return { ...block, clips: fillIds(block.clips, 'c'), options: fillIds(block.options), tiles: fillIds(block.tiles, 't') };
     case 'branch-diagnosis':
       return { ...block, cases: fillIds(block.cases, 'case') };
     case 'bias-detector':

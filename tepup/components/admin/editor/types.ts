@@ -1,4 +1,4 @@
-import type { ImageBiasDetectorBlock, BranchDiagnosisBlock } from '@/lib/types/content';
+import type { ImageBiasDetectorBlock, BranchDiagnosisBlock, ListenBlock } from '@/lib/types/content';
 import type { CustomBlockInstance, CustomBlockTypeConfig } from '@/lib/types/custom-block';
 
 export interface TextBlock {
@@ -145,7 +145,7 @@ export interface BiasDetectorBlock {
   biasOptions: { id: string; label: string }[];
 }
 
-export type { ImageBiasDetectorBlock, BranchDiagnosisBlock } from '@/lib/types/content';
+export type { ImageBiasDetectorBlock, BranchDiagnosisBlock, ListenBlock, ListenClip, ListenMode } from '@/lib/types/content';
 export interface PerspectiveSwitchBlock {
   type: 'perspective-switch';
   title?: string;
@@ -238,6 +238,7 @@ export type ContentBlock =
   | PairMatchBlock
   | FlipCardBlock
   | SortBucketBlock
+  | ListenBlock
   | CustomBlockInstance;
 
 export interface CustomBlockTypeFull {

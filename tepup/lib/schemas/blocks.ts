@@ -20,7 +20,7 @@ import type {
   ListItem,
   CheckListItem,
 } from '@/lib/types/content';
-import { PAIR_MATCH_LIMITS, FLIP_CARD_LIMITS } from '@/lib/blockLimits';
+import { PAIR_MATCH_LIMITS, FLIP_CARD_LIMITS, LISTEN_LIMITS } from '@/lib/blockLimits';
 import { MAX_EXPR_LENGTH, evaluateCondition } from '@/lib/security/safe-expr';
 import { NO_BIAS, splitSentences, sentenceOfSegments } from '@/lib/blocks/bias-detector';
 
@@ -775,6 +775,89 @@ export const sortBucketBlockSchema = z
     });
   });
 
+/** Các chế độ của block listen. */
+export const LISTEN_MODES = ['intro', 'pick-meaning', 'pick-audio', 'match', 'build', 'dialogue'] as const;
+
+type ListenShape = {
+  mode: (typeof LISTEN_MODES)[number];
+  clips: { id: string; audio: string; text: string; meaning?: string }[];
+  options?: { id?: string; text: string; isCorrect: boolean }[];
+  answerId?: string;
+  tiles?: { id: string; text: string }[];
+  order?: string[];
+};
+
+/** Kiểm chéo cho block listen (dùng chung schema thường và nghiêm ngặt). */
+function refineListen(b: ListenShape, ctx: Ctx) {
+  refineUniqueIds(ctx, b.clips, 'clips');
+  const n = b.clips.length;
+  const need = (ok: boolean, message: string, path: PropertyKey[]) => {
+    if (!ok) ctx.addIssue({ code: 'custom', message, path });
+  };
+  switch (b.mode) {
+    case 'intro':
+      need(n === 1, `chế độ intro cần đúng 1 clip (đang có ${n})`, ['clips']);
+      break;
+    case 'pick-meaning': {
+      need(n === 1, `chế độ pick-meaning cần đúng 1 clip (đang có ${n})`, ['clips']);
+      const opts = b.options ?? [];
+      need(opts.length >= 2, 'cần ít nhất 2 lựa chọn', ['options']);
+      const correct = opts.filter((o) => o.isCorrect).length;
+      need(correct === 1, `cần đúng 1 đáp án đúng (đang có ${correct})`, ['options']);
+      break;
+    }
+    case 'pick-audio': {
+      need(n >= 2 && n <= 4, `chế độ pick-audio cần 2-4 clip (đang có ${n})`, ['clips']);
+      const answer = b.clips.find((c) => c.id === b.answerId);
+      need(Boolean(answer), 'answerId không trỏ tới clip nào', ['answerId']);
+      if (answer) need(Boolean(answer.meaning?.trim()), 'clip đáp án cần có nghĩa (meaning)', ['answerId']);
+      break;
+    }
+    case 'match':
+      need(n >= 2 && n <= 6, `chế độ match cần 2-6 clip (đang có ${n})`, ['clips']);
+      b.clips.forEach((c, i) => need(Boolean(c.meaning?.trim()), 'clip cần có nghĩa (meaning) để nối', ['clips', i, 'meaning']));
+      break;
+    case 'build': {
+      need(n === 1, `chế độ build cần đúng 1 clip (đang có ${n})`, ['clips']);
+      const tiles = b.tiles ?? [];
+      refineUniqueIds(ctx, tiles, 'tiles');
+      const ids = new Set(tiles.map((t) => t.id));
+      const order = b.order ?? [];
+      need(order.length >= 1, 'cần thứ tự đúng (order)', ['order']);
+      need(new Set(order).size === order.length, 'order có ô bị lặp', ['order']);
+      order.forEach((id, i) => need(ids.has(id), `ô "${id}" không có trong tiles`, ['order', i]));
+      break;
+    }
+    case 'dialogue':
+      need(n >= 1, 'chế độ dialogue cần ít nhất 1 clip', ['clips']);
+      break;
+  }
+}
+
+const listenClipSchema = z.object({
+  id: z.string(),
+  audio: z.string(),
+  text: z.string(),
+  roman: z.string().optional(),
+  meaning: z.string().optional(),
+  speaker: z.string().optional(),
+});
+
+export const listenBlockSchema = z
+  .object({
+    ...idField,
+    type: z.literal('listen'),
+    mode: z.enum(LISTEN_MODES),
+    title: z.string().optional(),
+    prompt: z.string().optional(),
+    clips: z.array(listenClipSchema),
+    options: z.array(choiceSchema).optional(),
+    answerId: z.string().optional(),
+    tiles: z.array(z.object({ id: z.string(), text: z.string(), roman: z.string().optional() })).optional(),
+    order: z.array(z.string()).optional(),
+  })
+  .superRefine(refineListen);
+
 const editorFieldSchema = z.looseObject({
   key: z.string(),
   label: z.string(),
@@ -852,6 +935,7 @@ export const BLOCK_SCHEMAS = {
   'pair-match': pairMatchBlockSchema,
   'flip-card': flipCardBlockSchema,
   'sort-bucket': sortBucketBlockSchema,
+  listen: listenBlockSchema,
   custom: customBlockSchema,
 } as const;
 
@@ -1372,6 +1456,30 @@ export const STRICT_BLOCK_SCHEMAS = {
     buckets: arr(z.object({ id: str(L.id), label: shortStr }), L.options),
     items: arr(z.object({ id: str(L.id), text: textStr, bucketId: str(L.id) }), L.items),
   }),
+  listen: z
+    .object({
+      ...idField,
+      type: z.literal('listen'),
+      mode: z.enum(LISTEN_MODES),
+      title: shortStr.optional(),
+      prompt: textStr.optional(),
+      clips: arr(
+        z.object({
+          id: str(L.id),
+          audio: urlStr,
+          text: str(LISTEN_LIMITS.text),
+          roman: str(LISTEN_LIMITS.text).optional(),
+          meaning: str(LISTEN_LIMITS.meaning).optional(),
+          speaker: str(LISTEN_LIMITS.speaker).optional(),
+        }),
+        LISTEN_LIMITS.clips,
+      ),
+      options: arr(choiceOption.extend({ text: str(LISTEN_LIMITS.meaning) }), L.options).optional(),
+      answerId: str(L.id).optional(),
+      tiles: arr(z.object({ id: str(L.id), text: str(LISTEN_LIMITS.tile), roman: str(LISTEN_LIMITS.tile).optional() }), LISTEN_LIMITS.tiles).optional(),
+      order: arr(str(L.id), LISTEN_LIMITS.tiles).optional(),
+    })
+    .superRefine(refineListen),
 } as const;
 
 export type StrictBlockType = keyof typeof STRICT_BLOCK_SCHEMAS;

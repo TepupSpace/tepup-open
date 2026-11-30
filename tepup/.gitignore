@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# Cache âm thanh TTS của khoá Tiếng Nepal 101 (tệp mp3, không commit)
+scripts/nepali-101/.audio/

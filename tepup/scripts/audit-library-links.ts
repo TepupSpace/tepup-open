@@ -96,6 +96,7 @@ async function main() {
       if (b.type === 'image-bias-detector') inside.push(...(b.regions ?? []).map((r: any) => r.label));
       if (b.type === 'branch-diagnosis') inside.push(...(b.nodes ?? []).flatMap((n: any) => (n.choices ?? []).map((c: any) => c.label)), ...(b.final?.options ?? []).map((o: any) => o.label));
       if (b.type === 'sort-bucket') inside.push(...(b.items ?? []).map((i: any) => i.text));
+      if (b.type === 'listen') inside.push(...(b.options ?? []).map((o: any) => o.text), ...(b.clips ?? []).map((c: any) => c.meaning));
       if (b.type === 'rule-discovery') inside.push(...(b.options ?? []).map((o: any) => o.text));
       if (b.type === 'base-rate-crowd') inside.push(...(b.groups ?? []).map((g: any) => g.label));
       if (b.type === 'perspective-switch') inside.push(...(b.question?.options ?? []).map((o: any) => o.text));

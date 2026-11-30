@@ -63,6 +63,7 @@ const INTERACTIVE_BLOCK_MAP: Record<string, React.ComponentType<{ block: any; on
   'pair-match': dynamic(() => import('@/components/blocks/PairMatchBlock'), { loading: () => <BlockSkeleton height="20rem" /> }),
   'flip-card': dynamic(() => import('@/components/blocks/FlipCardBlock'), { loading: () => <BlockSkeleton height="20rem" /> }),
   'sort-bucket': dynamic(() => import('@/components/blocks/SortBucketBlock'), { loading: () => <BlockSkeleton height="20rem" /> }),
+  listen: dynamic(() => import('@/components/blocks/ListenBlock'), { loading: () => <BlockSkeleton height="16rem" /> }),
   'custom': dynamic(() => import('@/components/blocks/CustomBlock'), {
     ssr: false,
     loading: () => <BlockSkeleton height="24rem" />,
@@ -100,6 +101,7 @@ const BLOCK_PRELOADERS: Record<string, () => Promise<unknown>> = {
   'pair-match': () => import('@/components/blocks/PairMatchBlock'),
   'flip-card': () => import('@/components/blocks/FlipCardBlock'),
   'sort-bucket': () => import('@/components/blocks/SortBucketBlock'),
+  listen: () => import('@/components/blocks/ListenBlock'),
   'custom': () => import('@/components/blocks/CustomBlock'),
   'library-document': () => import('./LibraryDocumentBlock'),
 };

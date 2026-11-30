@@ -50,3 +50,14 @@ export function isPairLopsided(left: string, right: string): boolean {
 export function pairLineGap(left: string, right: string): number {
   return Math.abs(estimateLines(right) - estimateLines(left));
 }
+
+/** Block listen (luyện nghe). Chữ gốc và phiên âm là câu ngắn; nghĩa hiện trong nút lựa chọn. */
+export const LISTEN_LIMITS = {
+  text: 300,
+  meaning: 200,
+  speaker: 60,
+  tile: 60,
+  /** Hội thoại dài nhất; các chế độ khác tự giới hạn chặt hơn trong schema. */
+  clips: 20,
+  tiles: 16,
+} as const;

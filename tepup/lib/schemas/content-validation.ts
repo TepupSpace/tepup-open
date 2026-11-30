@@ -107,6 +107,13 @@ function checkMediaFields(block: Obj, path: string, issues: Issues) {
     case 'image-bias-detector':
       if (isObj(block.image)) checkMedia(block.image.src, `${path}.image.src`, issues);
       break;
+    case 'listen':
+      if (Array.isArray(block.clips)) {
+        block.clips.forEach((clip, i) => {
+          if (isObj(clip)) checkMedia(clip.audio, `${path}.clips[${i}].audio`, issues);
+        });
+      }
+      break;
     case 'flip-card':
       if (Array.isArray(block.cards)) {
         block.cards.forEach((card, i) => {

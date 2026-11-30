@@ -11,3 +11,4 @@ export { default as BaseRateCrowdBlockComponent } from './BaseRateCrowdBlock';
 export { default as PairMatchBlockComponent } from './PairMatchBlock';
 export { default as FlipCardBlockComponent } from './FlipCardBlock';
 export { default as SortBucketBlockComponent } from './SortBucketBlock';
+export { default as ListenBlockComponent } from './ListenBlock';

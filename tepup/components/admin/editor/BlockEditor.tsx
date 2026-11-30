@@ -28,6 +28,7 @@ import BaseRateCrowdBlockEditor from './BaseRateCrowdBlockEditor';
 import PairMatchBlockEditor from './PairMatchBlockEditor';
 import FlipCardBlockEditor from './FlipCardBlockEditor';
 import SortBucketBlockEditor from './SortBucketBlockEditor';
+import ListenBlockEditor from './ListenBlockEditor';
 import CustomBlockEditor from './CustomBlockEditor';
 import BlockPickerModal from './BlockPickerModal';
 import BlockSeparator from './BlockSeparator';
@@ -86,6 +87,7 @@ const BLOCK_EDITOR_MAP: Record<string, React.ComponentType<{ block: any; onChang
   'pair-match': PairMatchBlockEditor,
   'flip-card': FlipCardBlockEditor,
   'sort-bucket': SortBucketBlockEditor,
+  listen: ListenBlockEditor,
   'custom': CustomBlockEditor,
 };
 

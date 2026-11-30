@@ -22,6 +22,7 @@ import BaseRateCrowdBlockEditor from './BaseRateCrowdBlockEditor';
 import PairMatchBlockEditor from './PairMatchBlockEditor';
 import FlipCardBlockEditor from './FlipCardBlockEditor';
 import SortBucketBlockEditor from './SortBucketBlockEditor';
+import ListenBlockEditor from './ListenBlockEditor';
 import CustomBlockEditor from './CustomBlockEditor';
 import AiImportPanel from './AiImportPanel';
 import { getBlockLabel } from './block-utils';
@@ -49,6 +50,7 @@ const FORM_MAP: Record<string, FormComponent> = {
   'pair-match': PairMatchBlockEditor,
   'flip-card': FlipCardBlockEditor,
   'sort-bucket': SortBucketBlockEditor,
+  listen: ListenBlockEditor,
   custom: CustomBlockEditor,
 };
 

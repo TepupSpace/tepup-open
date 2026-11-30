@@ -364,6 +364,52 @@ export interface SortBucketBlock {
   items: { id: string; text: string; bucketId: string }[];
 }
 
+// === NHÓM E: Luyện nghe (ngoại ngữ) ===
+
+/** Một đoạn âm thanh và chữ của nó. `audio` phải qua `isAllowedMediaUrl`. */
+export interface ListenClip {
+  id: string;
+  /** URL tệp âm thanh (mp3), cùng allowlist với ảnh. */
+  audio: string;
+  /** Chữ gốc (vd. Devanagari). Chỉ hiện sau khi trả lời, hoặc khi người học bấm "Hiện chữ". */
+  text: string;
+  /** Phiên âm La-tinh. */
+  roman?: string;
+  /** Nghĩa tiếng Việt. Bắt buộc với `match` và với clip đáp án của `pick-audio`. */
+  meaning?: string;
+  /** Tên người nói (chế độ `dialogue`). */
+  speaker?: string;
+}
+
+export type ListenMode = 'intro' | 'pick-meaning' | 'pick-audio' | 'match' | 'build' | 'dialogue';
+
+/**
+ * Luyện nghe kiểu Duolingo, một block nhiều chế độ:
+ * - `intro`: giới thiệu một từ (1 clip). Xong khi đã nghe.
+ * - `pick-meaning`: nghe 1 clip, chọn nghĩa trong `options` (đúng 1 lựa chọn đúng).
+ * - `pick-audio`: thấy nghĩa của clip `answerId`, nghe 2-4 clip, chọn clip đúng.
+ * - `match`: nối 2-6 clip với nghĩa của chúng.
+ * - `build`: nghe 1 clip, bấm các ô `tiles` theo thứ tự `order` (ô thừa là ô nhiễu).
+ * - `dialogue`: nghe lần lượt các clip; chữ và nghĩa ẩn sau nút.
+ * Mọi chế độ có nút nghe chậm, và nút "Hiện chữ" cho người không nghe được.
+ */
+export interface ListenBlock {
+  type: 'listen';
+  mode: ListenMode;
+  title?: string;
+  /** Lời dẫn, markdown inline; bỏ trống thì dùng lời mặc định của chế độ. */
+  prompt?: string;
+  clips: ListenClip[];
+  /** `pick-meaning`. */
+  options?: { id: string; text: string; isCorrect: boolean }[];
+  /** `pick-audio`: id của clip đúng. */
+  answerId?: string;
+  /** `build`: các ô chữ. */
+  tiles?: { id: string; text: string; roman?: string }[];
+  /** `build`: id các ô theo thứ tự đúng. */
+  order?: string[];
+}
+
 // === Native rich-text blocks (backed by BlockNote in the editor) ===
 
 export interface HeadingBlock {
@@ -482,6 +528,7 @@ type ContentBlockUnion =
   | PairMatchBlock
   | FlipCardBlock
   | SortBucketBlock
+  | ListenBlock
   | HeadingBlock
   | QuoteBlock
   | CodeBlock

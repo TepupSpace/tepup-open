@@ -42,6 +42,7 @@ const WIDGET_TYPES = new Set([
   'pair-match',
   'flip-card',
   'sort-bucket',
+  'listen',
   'custom',
 ]);
 

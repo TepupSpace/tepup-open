@@ -2,9 +2,9 @@ import {
   Type, Image, Lightbulb, ListChecks, BookOpen,
   Calculator, SlidersHorizontal, PieChart, ScanSearch, Users, Thermometer,
   Puzzle, TrendingUp, BarChart3, Sliders, Brain, Zap, Milestone,
-  Waypoints, SquareStack, Boxes, FlaskConical, Grid3x3, ImageIcon, GitBranch,
+  Waypoints, SquareStack, Boxes, FlaskConical, Grid3x3, ImageIcon, GitBranch, Headphones,
 } from 'lucide-react';
-import type { ContentBlock, CalculatorBlock, SliderSimulatorBlock, BudgetAllocatorBlock, BiasDetectorBlock, ImageBiasDetectorBlock, BranchDiagnosisBlock, PerspectiveSwitchBlock, HotColdGuessBlock, RuleDiscoveryBlock, BaseRateCrowdBlock, PairMatchBlock, FlipCardBlock, SortBucketBlock, CustomBlockTypeFull } from './types';
+import type { ContentBlock, CalculatorBlock, SliderSimulatorBlock, BudgetAllocatorBlock, BiasDetectorBlock, ImageBiasDetectorBlock, BranchDiagnosisBlock, PerspectiveSwitchBlock, HotColdGuessBlock, RuleDiscoveryBlock, BaseRateCrowdBlock, PairMatchBlock, FlipCardBlock, SortBucketBlock, ListenBlock, CustomBlockTypeFull } from './types';
 import type { CustomBlockInstance } from '@/lib/types/custom-block';
 
 /**
@@ -28,6 +28,7 @@ export const blockTypes: { type: string; label: string; icon: React.ElementType;
   { type: 'question', label: 'Trắc nghiệm', icon: ListChecks, group: 'question' },
   { type: 'pair-match', label: 'Nối cặp', icon: Waypoints, group: 'question' },
   { type: 'sort-bucket', label: 'Phân loại vào rổ', icon: Boxes, group: 'question' },
+  { type: 'listen', label: 'Luyện nghe', icon: Headphones, group: 'question' },
   { type: 'bias-detector', label: 'Phát hiện thiên lệch', icon: ScanSearch, group: 'question' },
   { type: 'image-bias-detector', label: 'Soi thiên kiến trong hình', icon: ImageIcon, group: 'question' },
   { type: 'branch-diagnosis', label: 'Chẩn đoán theo nhánh', icon: GitBranch, group: 'question' },
@@ -60,6 +61,7 @@ const BLOCK_HUE: Record<string, BlockHue> = {
   'pair-match':         'sky',
   'flip-card':          'pink',
   'sort-bucket':        'green',
+  'listen':             'teal',
   'calculator':         'orange',
   'slider-simulator':   'cyan',
   'budget-allocator':   'rose',
@@ -185,6 +187,8 @@ export function getBlockPreview(block: ContentBlock): string {
       return block.title || `Lật thẻ: ${block.cards?.length ?? 0} thẻ`;
     case 'sort-bucket':
       return block.title || `Phân loại: ${block.items?.length ?? 0} thẻ / ${block.buckets?.length ?? 0} rổ`;
+    case 'listen':
+      return block.title || `Luyện nghe (${block.mode}): ${block.clips?.length ?? 0} đoạn`;
     case 'custom':
       return block.configSnapshot?.name || '(Custom block)';
     default:
@@ -364,6 +368,12 @@ export function createEmptyBlock(type: string): ContentBlock {
           { id: 'i2', text: '', bucketId: 'b2' },
         ],
       } as SortBucketBlock;
+    case 'listen':
+      return {
+        type: 'listen',
+        mode: 'intro',
+        clips: [{ id: 'c1', audio: '', text: '', roman: '', meaning: '' }],
+      } as ListenBlock;
     default:
       return { type: 'text', paragraphs: [''] };
   }

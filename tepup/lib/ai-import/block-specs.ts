@@ -508,6 +508,35 @@ export const BLOCK_SPECS: Record<string, BlockSpec> = {
     },
   },
 
+  listen: {
+    label: 'Luyện nghe',
+    purpose: 'Bài nghe ngoại ngữ kiểu Duolingo: nghe một đoạn âm thanh rồi chọn nghĩa, chọn đoạn đúng, nối, ghép câu hoặc nghe hội thoại.',
+    fields: [
+      '`mode`: một trong `intro`, `pick-meaning`, `pick-audio`, `match`, `build`, `dialogue`.',
+      '`prompt` (tuỳ chọn): lời dẫn; bỏ trống thì dùng lời mặc định.',
+      '`clips`: các đoạn, mỗi đoạn có `id`, `audio` (URL tệp mp3 đã tải lên kho của Tépup), `text` (chữ gốc), `roman` (phiên âm), `meaning` (nghĩa), `speaker` (người nói, cho `dialogue`).',
+      '`options` (`pick-meaning`): các lựa chọn nghĩa `{ id, text, isCorrect }`.',
+      '`answerId` (`pick-audio`): id của đoạn đúng.',
+      '`tiles` và `order` (`build`): các ô `{ id, text, roman }` và id các ô theo thứ tự đúng.',
+    ],
+    rules: [
+      '`intro`, `pick-meaning`, `build`: đúng 1 đoạn. `pick-audio`: 2-4 đoạn. `match`: 2-6 đoạn, đoạn nào cũng có `meaning`.',
+      '`pick-meaning`: 4 lựa chọn, đúng 1 lựa chọn đúng.',
+      'AI không tạo được âm thanh: để `audio` rỗng, người soạn sẽ điền URL sau.',
+    ],
+    example: {
+      type: 'listen',
+      mode: 'pick-meaning',
+      clips: [{ id: 'c1', audio: '/audio/example.mp3', text: 'नमस्ते', roman: 'namaste', meaning: 'xin chào' }],
+      options: [
+        { id: 'o1', text: 'xin chào', isCorrect: true },
+        { id: 'o2', text: 'cảm ơn', isCorrect: false },
+        { id: 'o3', text: 'tạm biệt', isCorrect: false },
+        { id: 'o4', text: 'xin lỗi', isCorrect: false },
+      ],
+    },
+  },
+
   custom: {
     label: 'Block tùy chỉnh',
     purpose: 'Block tương tác do admin tạo riêng. AI chỉ cần điền các trường trong `fields`.',

@@ -15,7 +15,9 @@ import {
   PairMatchBlockComponent,
   FlipCardBlockComponent,
   SortBucketBlockComponent,
+  ListenBlockComponent,
 } from '@/components/blocks';
+import { useState } from 'react';
 
 import type {
   CalculatorBlock,
@@ -29,6 +31,7 @@ import type {
   PairMatchBlock,
   FlipCardBlock,
   SortBucketBlock,
+  ListenBlock,
 } from '@/lib/types/content';
 
 // ==========================================
@@ -100,6 +103,55 @@ const mockSortBucket: SortBucketBlock = {
     { id: 'i5', text: 'Bảo hiểm y tế', bucketId: 'b1' },
   ],
 };
+
+/**
+ * Mẫu block Luyện nghe. Không ghi cứng URL kho media: dán một URL mp3 (Supabase
+ * của Tépup) vào ô trên trang để nghe thử; để trống thì block hiện trạng thái bị chặn.
+ */
+function mockListen(audio: string): ListenBlock[] {
+  const c = (id: string, text: string, roman: string, meaning: string, speaker?: string) => ({ id, audio, text, roman, meaning, speaker });
+  return [
+    { type: 'listen', mode: 'intro', clips: [c('a', 'नमस्ते', 'namaste', 'xin chào')] },
+    {
+      type: 'listen',
+      mode: 'pick-meaning',
+      clips: [c('a', 'नमस्ते', 'namaste', 'xin chào')],
+      options: [
+        { id: 'o1', text: 'xin chào', isCorrect: true },
+        { id: 'o2', text: 'cảm ơn', isCorrect: false },
+        { id: 'o3', text: 'vâng, dạ', isCorrect: false },
+        { id: 'o4', text: 'tạm biệt', isCorrect: false },
+      ],
+    },
+    {
+      type: 'listen',
+      mode: 'pick-audio',
+      clips: [c('a', 'नमस्ते', 'namaste', 'xin chào'), c('b', 'धन्यवाद', 'dhanyavād', 'cảm ơn'), c('d', 'हजुर', 'hajur', 'vâng, dạ')],
+      answerId: 'b',
+    },
+    {
+      type: 'listen',
+      mode: 'match',
+      clips: [c('a', 'नमस्ते', 'namaste', 'xin chào'), c('b', 'धन्यवाद', 'dhanyavād', 'cảm ơn'), c('d', 'हजुर', 'hajur', 'vâng, dạ')],
+    },
+    {
+      type: 'listen',
+      mode: 'build',
+      clips: [c('a', 'नमस्ते दिदी', 'namaste didī', 'chào chị')],
+      tiles: [
+        { id: 't1', text: 'नमस्ते', roman: 'namaste' },
+        { id: 't2', text: 'दिदी', roman: 'didī' },
+        { id: 't3', text: 'दाइ', roman: 'dāi' },
+      ],
+      order: ['t1', 't2'],
+    },
+    {
+      type: 'listen',
+      mode: 'dialogue',
+      clips: [c('a', 'नमस्ते!', 'namaste!', 'Xin chào!', 'Sita'), c('b', 'नमस्कार, दिदी!', 'namaskār, didī!', 'Chào chị!', 'Lan')],
+    },
+  ];
+}
 
 const mockCalculator: CalculatorBlock = {
   type: 'calculator',
@@ -343,7 +395,36 @@ export default function DevBlocksPage() {
           <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">D3. Phân loại vào rổ</div>
           <SortBucketBlockComponent block={mockSortBucket} onComplete={() => console.log('SortBucket complete')} />
         </section>
+
+        <ListenSamples />
       </div>
     </div>
+  );
+}
+
+function ListenSamples() {
+  const [audio, setAudio] = useState('');
+  return (
+    <section id="listen-samples">
+      <h2 className="text-xl font-bold text-gray-900 mb-4 pb-2 border-b border-gray-200">E. Luyện nghe</h2>
+      <label htmlFor="dev-listen-audio" className="block text-sm font-medium text-gray-700 mb-1">
+        URL mp3 để thử (mọi đoạn dùng chung tệp này)
+      </label>
+      <input
+        id="dev-listen-audio"
+        type="url"
+        value={audio}
+        onChange={(e) => setAudio(e.target.value.trim())}
+        className="w-full px-3 py-2 border border-gray-500 rounded-lg mb-4"
+      />
+      {mockListen(audio).map((b, i) => (
+        <div key={`${b.mode}-${audio}`}>
+          <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">
+            E{i + 1}. {b.mode}
+          </div>
+          <ListenBlockComponent block={b} onComplete={() => console.log(`Listen ${b.mode} complete`)} />
+        </div>
+      ))}
+    </section>
   );
 }
