@@ -127,7 +127,7 @@ function RowHead({ kind, text }: { kind: 'added' | 'removed' | 'changed'; text: 
   );
 }
 
-const BLOCK_FIELD_LABELS: Record<string, string> = {
+export const BLOCK_FIELD_LABELS: Record<string, string> = {
   html: 'Nội dung',
   title: 'Tiêu đề',
   text: 'Chữ',

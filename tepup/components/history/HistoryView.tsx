@@ -7,6 +7,7 @@ import ConfirmDialog from '@/app/admin/_components/ConfirmDialog';
 import BlockDiff, { type BlocksVersion } from '@/components/review/BlockDiff';
 import EntryDiff from '@/components/review/EntryDiff';
 import OutlineDiff from '@/components/review/OutlineDiff';
+import BlockReconstruction from './BlockReconstruction';
 import { normalizeOutline } from '@/lib/diff';
 import {
   SOURCE_LABELS,
@@ -52,18 +53,25 @@ export function SnapshotDiff({
   before,
   after,
   linkTitles,
+  view = 'changes',
 }: {
   targetType: HistoryTargetType;
   before: unknown | null;
   after: unknown;
   linkTitles?: Record<string, string>;
+  /** Lessons/chapters: the change list, or the whole version with changes marked in place. */
+  view?: HistoryViewMode;
 }) {
   if (targetType === 'LIBRARY_ENTRY') return <EntryDiff before={before} after={after} linkTitles={linkTitles} />;
   if (targetType === 'COURSE_OUTLINE') {
     return <OutlineDiff before={before == null ? null : normalizeOutline(before)} after={normalizeOutline(after)} />;
   }
-  return <BlockDiff before={before == null ? null : asBlocksVersion(before)} after={asBlocksVersion(after)} />;
+  const b = before == null ? null : asBlocksVersion(before);
+  if (view === 'preview') return <BlockReconstruction before={b} after={asBlocksVersion(after)} />;
+  return <BlockDiff before={b} after={asBlocksVersion(after)} />;
 }
+
+export type HistoryViewMode = 'changes' | 'preview';
 
 async function readError(res: Response): Promise<string> {
   try {
@@ -94,6 +102,8 @@ export default function HistoryView({
   const [detailError, setDetailError] = useState('');
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [compare, setCompare] = useState<'previous' | 'live'>('previous');
+  const [view, setView] = useState<HistoryViewMode>('changes');
+  const hasBlocks = targetType === 'LESSON' || targetType === 'CHAPTER';
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -478,6 +488,20 @@ export default function HistoryView({
                 </label>
               </fieldset>
 
+              {hasBlocks && (
+                <fieldset className="flex flex-wrap gap-4 text-sm">
+                  <legend className="sr-only">Cách xem</legend>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="history-view" checked={view === 'changes'} onChange={() => setView('changes')} />
+                    Danh sách thay đổi
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="radio" name="history-view" checked={view === 'preview'} onChange={() => setView('preview')} />
+                    Xem bản dựng lại (như editor, đánh dấu block đổi)
+                  </label>
+                </fieldset>
+              )}
+
               {compare === 'previous' && !detail.previous && (
                 <p className="text-sm text-gray-600">Đây là phiên bản đầu tiên được ghi.</p>
               )}
@@ -485,7 +509,7 @@ export default function HistoryView({
                 <p className="text-sm text-gray-600">Hiện chưa có nội dung đang chạy.</p>
               )}
               {after !== undefined && (
-                <SnapshotDiff targetType={targetType} before={before} after={after} linkTitles={detail.linkTitles} />
+                <SnapshotDiff targetType={targetType} before={before} after={after} linkTitles={detail.linkTitles} view={view} />
               )}
             </div>
           )}

@@ -52,10 +52,6 @@ function Warning({ children }: { children: ReactNode }) {
 
 /** Danh sách block, render như người học thấy. */
 export function BlockListPreview({ blocks, revealAnswers }: { blocks: unknown; revealAnswers: boolean }) {
-  const explanationRef = useRef<HTMLDivElement>(null);
-  const [questionState, setQuestionState] = useState<
-    Record<number, { selected: string[]; checked: boolean; correct: boolean | null }>
-  >({});
   const list = asArray<ContentBlock>(blocks);
 
   if (!Array.isArray(blocks)) {
@@ -67,76 +63,93 @@ export function BlockListPreview({ blocks, revealAnswers }: { blocks: unknown; r
 
   return (
     <div>
-      {list.map((block, i) => {
-        const type = (block as { type?: unknown } | null)?.type;
-        if (typeof type !== 'string') {
-          return <Warning key={i}>Block #{i + 1} không hợp lệ (thiếu loại).</Warning>;
-        }
-        if (type === 'custom') {
-          return (
-            <Warning key={i}>
-              Block #{i + 1}: block tuỳ chỉnh (custom) chứa mã chạy trong sandbox — không hiển thị
-              trong trang duyệt. Người đóng góp không được phép dùng loại block này.
-            </Warning>
-          );
-        }
-        if (!isRenderable(type)) {
-          return (
-            <Warning key={i}>
-              Block #{i + 1}: loại &quot;{type.slice(0, 40)}&quot; không xác định — người học sẽ
-              không thấy block này.
-            </Warning>
-          );
-        }
-        if (type === 'step-break') {
-          const label = (block as { label?: string }).label;
-          return (
-            <div key={i} className="my-6 flex items-center gap-3 text-xs text-gray-500" aria-hidden="true">
-              <div className="h-px flex-1 bg-gray-200" />
-              Ngắt bước{label ? `: ${label}` : ''}
-              <div className="h-px flex-1 bg-gray-200" />
-            </div>
-          );
-        }
-
-        let qs = questionState[i];
-        if (revealAnswers && block.type === 'question') {
-          // Same id fallback as QuestionBlockComponent (index over ALL options).
-          const correct = asArray<{ id?: string; isCorrect?: boolean }>(block.options)
-            .map((o, idx) => (o.isCorrect ? o.id ?? String(idx) : null))
-            .filter((id): id is string => id !== null);
-          qs = { selected: correct, checked: true, correct: true };
-        }
-
-        return (
-          <BlockRenderer
-            key={i}
-            block={block}
-            index={i}
-            questionState={qs}
-            onSelectAnswer={(idx, optionId) => {
-              if (revealAnswers) return;
-              setQuestionState((s) => ({
-                ...s,
-                [idx]: {
-                  selected: toggleAnswer(
-                    s[idx]?.selected ?? [],
-                    optionId,
-                    block.type === 'question' ? block.mode : undefined
-                  ),
-                  checked: false,
-                  correct: null,
-                },
-              }));
-            }}
-            onInteractiveComplete={() => {}}
-            isLastVisible={false}
-            explanationRef={explanationRef}
-            isCurrentBlock={false}
-          />
-        );
-      })}
+      {list.map((block, i) => (
+        <PreviewBlock key={i} block={block} index={i} revealAnswers={revealAnswers} />
+      ))}
     </div>
+  );
+}
+
+/**
+ * Một block, render như người học thấy (dùng chung cho trang duyệt và bản dựng lại trong
+ * lịch sử). `label` là tên block trong cảnh báo (mặc định "Block #index+1").
+ */
+export function PreviewBlock({
+  block,
+  index,
+  revealAnswers,
+  label,
+}: {
+  block: unknown;
+  index: number;
+  revealAnswers: boolean;
+  label?: string;
+}) {
+  const explanationRef = useRef<HTMLDivElement>(null);
+  const [questionState, setQuestionState] = useState<
+    { selected: string[]; checked: boolean; correct: boolean | null } | undefined
+  >(undefined);
+  const name = label ?? `Block #${index + 1}`;
+
+  const type = (block as { type?: unknown } | null)?.type;
+  if (typeof type !== 'string') {
+    return <Warning>{name} không hợp lệ (thiếu loại).</Warning>;
+  }
+  if (type === 'custom') {
+    return (
+      <Warning>
+        {name}: block tuỳ chỉnh (custom) chứa mã chạy trong sandbox — không hiển thị
+        trong trang duyệt. Người đóng góp không được phép dùng loại block này.
+      </Warning>
+    );
+  }
+  if (!isRenderable(type)) {
+    return (
+      <Warning>
+        {name}: loại &quot;{type.slice(0, 40)}&quot; không xác định — người học sẽ
+        không thấy block này.
+      </Warning>
+    );
+  }
+  if (type === 'step-break') {
+    const stepLabel = (block as { label?: string }).label;
+    return (
+      <div className="my-6 flex items-center gap-3 text-xs text-gray-500" aria-hidden="true">
+        <div className="h-px flex-1 bg-gray-200" />
+        Ngắt bước{stepLabel ? `: ${stepLabel}` : ''}
+        <div className="h-px flex-1 bg-gray-200" />
+      </div>
+    );
+  }
+
+  const b = block as ContentBlock;
+  let qs = questionState;
+  if (revealAnswers && b.type === 'question') {
+    // Same id fallback as QuestionBlockComponent (index over ALL options).
+    const correct = asArray<{ id?: string; isCorrect?: boolean }>(b.options)
+      .map((o, idx) => (o.isCorrect ? o.id ?? String(idx) : null))
+      .filter((id): id is string => id !== null);
+    qs = { selected: correct, checked: true, correct: true };
+  }
+
+  return (
+    <BlockRenderer
+      block={b}
+      index={index}
+      questionState={qs}
+      onSelectAnswer={(_idx, optionId) => {
+        if (revealAnswers) return;
+        setQuestionState((s) => ({
+          selected: toggleAnswer(s?.selected ?? [], optionId, b.type === 'question' ? b.mode : undefined),
+          checked: false,
+          correct: null,
+        }));
+      }}
+      onInteractiveComplete={() => {}}
+      isLastVisible={false}
+      explanationRef={explanationRef}
+      isCurrentBlock={false}
+    />
   );
 }
 
