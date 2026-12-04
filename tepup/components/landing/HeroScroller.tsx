@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from '@/components/ui/AppLink';
-import { IconArrow, IconHandTap } from './icons';
+import { IconArrow, IconPen } from './icons';
 
 /**
  * Hai section đầu của landing v2 — port 1:1 từ tepup-demo-v2/demo-landing-v2.html.
@@ -19,6 +19,13 @@ import { IconArrow, IconHandTap } from './icons';
 const REDLINE_PATH =
   'M0.542088 218.878C31.7088 233.878 112.842 229.878 176.042 167.878C255.042 90.378 275.542 26.878 344.042 47.878C393.121 62.9242 373.042 167.878 344.042 241.878C314.811 316.467 307.542 500.356 634.042 532.856C681.375 535.356 772.542 532.856 785.042 479.856C795.768 434.378 738.042 484.856 766.042 532.856C794.042 580.856 890.314 582.149 983.542 542.378C1092.54 495.878 1157.04 476.378 1219.04 495.378C1281.04 514.378 1486.38 556.354 1433.54 388.378C1366.54 175.378 1391.04 82.878 1473.54 22.378C1495.38 8.88528 1536.44 -10.7221 1606.04 10.8779';
 
+/**
+ * Nét đỏ của cụm minh hoạ section 2 trên mobile (Figma 526:91033 › Vector 6),
+ * khung 414.761 × 167.669.
+ */
+const REDLINE_PATH_MOBILE =
+  'M0.134638 104.449C22.968 108.615 70.4197 104.224 95.6346 63.4486C128.635 10.0845 160.135 36.4486 143.635 74.9486C138.968 85.1152 133.235 106.749 147.635 111.949C151.135 112.282 158.335 111.649 159.135 106.449C160.135 99.9486 141.135 106.449 150.135 141.449C159.135 176.449 216.635 169.449 250.635 155.449C284.635 141.449 306.906 122.317 338.135 141.449C372.635 162.584 390.247 136.584 373.135 99.5845C343.135 34.7201 359.135 -7.41575 414.635 2.08425';
+
 /** 7 nhân vật của đoàn diễu hành. */
 const CAST = ['p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19'];
 
@@ -27,14 +34,15 @@ const CAST = ['p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19'];
  *
  * `delay` được canh để mỗi người hiện ra đúng 0.2s trước khi đầu nét vẽ chạm
  * tới chỗ mình — nét chạy 3.4s linear sau độ trễ 0.1s, nên đây là vị trí của
- * từng người dọc theo nét, quy ra giây.
+ * từng người dọc theo nét, quy ra giây. `delayM` cùng công thức nhưng theo nét
+ * đỏ của bản mobile (REDLINE_PATH_MOBILE): điểm gần tâm nhân vật nhất trên nét.
  */
 const CHARACTERS = [
-  { key: '10', img: 'd10', rot: '-5.92deg', delay: '0.38s' },
-  { key: '07', img: 'd07', rot: '-4.76deg', delay: '3.12s' },
-  { key: '04', img: 'd04', rot: '-5.83deg', delay: '1.04s' },
-  { key: '05', img: 'd05', rot: '1.25deg', delay: '0.08s' },
-  { key: '06', img: 'd06', rot: '10.2deg', delay: '2.28s' },
+  { key: '10', img: 'd10', rot: '-5.92deg', delay: '0.38s', delayM: '0.62s' },
+  { key: '07', img: 'd07', rot: '-4.76deg', delay: '3.12s', delayM: '3.1s' },
+  { key: '04', img: 'd04', rot: '-5.83deg', delay: '1.04s', delayM: '1.42s' },
+  { key: '05', img: 'd05', rot: '1.25deg', delay: '0.08s', delayM: '0.17s' },
+  { key: '06', img: 'd06', rot: '10.2deg', delay: '2.28s', delayM: '1.98s' },
 ];
 
 /**
@@ -85,9 +93,10 @@ export default function HeroScroller() {
     const page2 = page2Ref.current;
     if (!scroller || !viewport || !page1 || !page2) return;
     const p1Text = page1.querySelector<HTMLElement>('.lp-p1-center');
+    const p2Text = page2.querySelector<HTMLElement>('.lp-p2-center');
     const title = page2.querySelector<HTMLElement>('.lp-p2-title');
     const body = page2.querySelector<HTMLElement>('.lp-p2-body');
-    if (!p1Text || !title || !body) return;
+    if (!p1Text || !p2Text || !title || !body) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Mọi thứ ghi ra DOM đều qua đây: chỉ ghi khi giá trị đổi, nên lúc đã qua
@@ -107,6 +116,11 @@ export default function HeroScroller() {
     const measure = () => {
       vh = viewport.clientHeight || window.innerHeight;
       top = scroller.getBoundingClientRect().top + window.scrollY;
+      // Mobile: chỗ trống từ đáy đoạn chữ trang 2 tới đáy khung, để CSS thu cụm
+      // minh hoạ (.lp-ch, .lp-redline--m) cho vừa mà không đè lên chữ. Dùng
+      // offsetTop/offsetHeight (bố cục, bỏ qua translate đang trôi theo cuộn).
+      const room = vh - (p2Text.offsetTop + p2Text.offsetHeight);
+      page2.style.setProperty('--m-room', `${Math.max(0, Math.round(room))}px`);
     };
 
     let played = false;
@@ -228,7 +242,7 @@ export default function HeroScroller() {
                 </Link>
                 <Link href="/contributor" className="lp-btn lp-btn--outline">
                   Trở thành người đóng góp
-                  <IconHandTap />
+                  <IconPen />
                 </Link>
               </div>
             </div>
@@ -261,9 +275,15 @@ export default function HeroScroller() {
         {/* ---------- SECTION 2 ---------- */}
         <section className="lp-page lp-page--2" ref={page2Ref} aria-label="Tépup là gì?">
           <div className="lp-stage">
-            <div className="lp-redline">
+            <div className="lp-redline lp-redline--d">
               <svg viewBox="0 0 1606.41 571.906" fill="none" preserveAspectRatio="none" aria-hidden="true">
                 <path pathLength={1} d={REDLINE_PATH} stroke="#DA3C27" strokeWidth={2.5} />
+              </svg>
+            </div>
+            {/* Bản mobile: cụm minh hoạ khác (Figma 526:91033), CSS chỉ hiện ở ≤640px. */}
+            <div className="lp-redline lp-redline--m">
+              <svg viewBox="0 0 414.761 167.669" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength={1} d={REDLINE_PATH_MOBILE} stroke="#DA3C27" strokeWidth={1.5} />
               </svg>
             </div>
 
@@ -271,7 +291,7 @@ export default function HeroScroller() {
               <div
                 key={c.key}
                 className={`lp-ch lp-ch--${c.key}`}
-                style={{ '--rot': c.rot, '--d': c.delay } as React.CSSProperties}
+                style={{ '--rot': c.rot, '--dd': c.delay, '--dm': c.delayM } as React.CSSProperties}
               >
                 <div className="lp-rot">
                   {/* eslint-disable-next-line @next/next/no-img-element -- minh hoạ duotone, đo bằng --u */}

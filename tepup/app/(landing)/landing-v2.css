@@ -19,8 +19,21 @@
      Nhân mọi thứ với cùng một --u thì tỉ lệ chữ : ảnh thành hằng số.      */
   --u: min(100vw / 1512, 100vh / 982);
 
+  /* --- Nhịp dọc giữa các section (chốt 2026-12-01) ---
+     --sec-gap: khoảng trống nhìn thấy giữa hai khối nội dung liền nhau (đo từ
+     mép khối tối của banner CTA, không tính bưu thiếp tràn ra).
+     --foot-extra: footer cách thêm một chút để tách nội dung với chân trang. */
+  --sec-gap: 180px;
+  --foot-extra: 40px;
+
   /* --- Màu (rút từ Figma) --- */
   --paper: #e8e8e8;
+  /* nền header khi đã cuộn (và luôn có trên mobile) */
+  --hdr-bg: #f2f2f2;
+  /* nhịp mở/đóng menu mobile: icon ☰→✕, nền header và dropdown chạy cùng */
+  --menu-in: 220ms;
+  --menu-out: 160ms;
+  --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ink: #313131;
   --ink-900: #141414;
   /* #e03e28 tối đi 2,5%: chữ cam trên nền trắng đạt 4,5:1 (WCAG AA), nhìn gần như không khác. */
@@ -65,8 +78,9 @@
   align-items: center;
   white-space: nowrap;
 }
-/* Dải nền giấy sau header (như bản mobile): nội dung cuộn bên dưới không lộ ra
-   giữa logo, menu và nút. Không blur (máy yếu bị giật). Header có transform nên
+/* Dải nền giấy sau header: nội dung cuộn bên dưới không lộ ra giữa logo, menu
+   và nút. Ở đầu trang thì ẩn (header trong suốt); LandingHeader gắn .is-scrolled
+   khi đã cuộn thì hiện dần. Không blur (máy yếu bị giật). Header có transform nên
    ::before z-index -1 vẫn nằm trong header, sau các nút. */
 .lp-hdr::before {
   content: '';
@@ -77,9 +91,14 @@
   width: 100vw;
   transform: translateX(-50%);
   z-index: -1;
-  background: var(--paper); /* đặc: chữ phía sau không lộ qua */
-  box-shadow: 0 1px 0 rgb(0 0 0 / 5%);
+  background: var(--hdr-bg); /* đặc: chữ phía sau không lộ qua; không viền, không bóng */
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.lp-hdr.is-scrolled::before,
+.lp-hdr.is-open::before {
+  opacity: 1;
 }
 .lp-hdr__logo {
   height: 60px;
@@ -111,30 +130,45 @@
 .lp-hdr__nav a.is-active {
   color: var(--o);
 }
+/* Nút "Bắt đầu học" dạng pill + chấm tròn trắng chứa mũi tên chéo (Figma
+   415:188441). Dùng ở header và banner CTA cuối trang. */
 .lp-cta {
   background: var(--o);
   color: #fff;
   height: 48px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 20px 0 24px;
+  gap: 16px;
+  padding: 4px 4px 4px 20px;
   border-radius: 1000px;
-  border: 1.5px solid rgb(232 232 232 / 91%);
   font-family: var(--sans);
   font-weight: 600;
   font-size: 16px;
   line-height: 20.2px;
+  white-space: nowrap;
   text-decoration: none;
   transition: background 0.18s;
 }
 .lp-cta:hover {
   background: #c9351f;
 }
-
-.lp-cta svg {
-  width: 22px;
-  height: 22px;
+.lp-cta__dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--o);
+  transition: transform 0.2s ease;
+}
+.lp-cta:hover .lp-cta__dot {
+  transform: rotate(45deg);
+}
+.lp-cta__dot svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* hamburger + dropdown: chỉ bật ở mobile */
@@ -158,7 +192,9 @@
   width: 100%;
   background: var(--ink-900);
   border-radius: 2px;
-  transition: transform 0.25s, opacity 0.2s;
+  transition:
+    transform var(--menu-in) var(--menu-ease),
+    opacity 0.15s ease;
 }
 .lp-hdr.is-open .lp-burger span:nth-child(1) {
   transform: translateY(7.5px) rotate(45deg);
@@ -169,7 +205,8 @@
 .lp-hdr.is-open .lp-burger span:nth-child(3) {
   transform: translateY(-7.5px) rotate(-45deg);
 }
-.lp-mmenu {
+.lp-mmenu,
+.lp-mbackdrop {
   display: none;
 }
 
@@ -245,8 +282,8 @@
 .lp-p1-center {
   position: absolute;
   left: 50%;
-  top: calc(367 * var(--u));
-  transform: translate(-50%, -50%);
+  top: calc(155 * var(--u));
+  transform: translateX(-50%);
   width: calc(804 * var(--u));
   text-align: center;
   display: flex;
@@ -265,7 +302,7 @@
 /* ba dòng hiện lần lượt, thong thả: Tép riu → Stép up → Stép out */
 .lp-slogan span {
   display: block;
-  font-size: calc(110 * var(--u));
+  font-size: calc(90 * var(--u));
   line-height: 1;
   opacity: 0;
   transform: translateY(16px);
@@ -287,8 +324,8 @@
 .lp-p1-sub {
   font-family: var(--sans);
   font-weight: 500;
-  font-size: calc(20 * var(--u));
-  line-height: 1.4;
+  font-size: max(14px, calc(16 * var(--u)));
+  line-height: calc(26 / 16);
   color: var(--ink);
   opacity: 0;
   transform: translateY(14px);
@@ -306,8 +343,7 @@
   animation: lp-rise 0.75s ease 3.1s forwards;
 }
 .lp-p1-ctas .lp-btn {
-  height: max(48px, calc(56 * var(--u)));
-  font-size: max(16px, calc(20 * var(--u)));
+  height: max(44px, calc(48 * var(--u)));
 }
 
 /* dải đất taupe, tràn hết bề ngang */
@@ -338,7 +374,9 @@
   width: calc(3 * 1512 * var(--u));
   pointer-events: none;
   will-change: transform;
-  animation: lp-parade 22s steps(28, end) 3.7s infinite;
+  /* Chạy đều, không ngắt (chốt qua demo 2026-12-01: 35s/vòng, không dừng khi rê
+     chuột). Trước đây là steps(28) kiểu stop-motion nên nhìn giật. */
+  animation: lp-parade 35s linear 3.7s infinite;
 }
 @keyframes lp-parade {
   to {
@@ -355,6 +393,31 @@
 .lp-cast .lp-p {
   position: absolute;
   height: auto;
+  /* Nhún nhẹ 1px, mỗi người một nhịp (--k) và lệch pha (--ph) để không nhún
+     đồng loạt — trông như đang đi mà vẫn mượt. Dùng `translate` riêng nên không
+     đè transform nào khác. */
+  --bob: 1.1s;
+  animation: lp-bob calc(var(--bob) * var(--k, 1)) ease-in-out
+    calc(var(--bob) * var(--k, 1) * var(--ph, 0) * -1) infinite;
+}
+.lp-cast .lp-c13 { --k: 1;    --ph: 0; }
+.lp-cast .lp-c14 { --k: 0.86; --ph: 0.35; }
+.lp-cast .lp-c15 { --k: 1.12; --ph: 0.7; }
+.lp-cast .lp-c16 { --k: 0.94; --ph: 0.15; }
+.lp-cast .lp-c17 { --k: 1.2;  --ph: 0.5; }
+.lp-cast .lp-c18 { --k: 0.9;  --ph: 0.85; }
+.lp-cast .lp-c19 { --k: 1.05; --ph: 0.25; }
+@keyframes lp-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -1px;
+  }
+}
+.lp-page--1.is-off .lp-cast .lp-p {
+  animation-play-state: paused;
 }
 .lp-cast .lp-c13 { left: calc(-5 * var(--u));   bottom: calc(5 * var(--u));    width: calc(164 * var(--u)); z-index: 2; }
 .lp-cast .lp-c14 { left: calc(112 * var(--u));  bottom: calc(21 * var(--u));   width: calc(340 * var(--u)); z-index: 8; }
@@ -423,6 +486,15 @@
   transform-origin: bottom center;
 }
 /* hiện bằng fade sạch (luôn về đúng 100%), rồi lắc stop-motion từ lúc xuất hiện */
+.lp-ch {
+  /* độ trễ xuất hiện: --dd theo nét đỏ desktop, --dm theo nét đỏ mobile (gắn
+     inline từ HeroScroller); media mobile đổi --d sang --dm */
+  --d: var(--dd);
+}
+/* nét đỏ của bản mobile chỉ hiện ở ≤640px */
+.lp-redline--m {
+  display: none;
+}
 .lp-page--2 .lp-ch {
   animation: lp-pop 0.3s ease-out var(--d) both paused;
 }
@@ -464,7 +536,7 @@
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: calc(32 * var(--u));
+  gap: calc(28 * var(--u));
   align-items: center;
   z-index: 12;
 }
@@ -473,7 +545,7 @@
   font-style: italic;
   font-weight: 600;
   color: var(--o);
-  font-size: calc(70 * var(--u));
+  font-size: calc(54 * var(--u));
   line-height: 1.233;
   font-variation-settings: 'SOFT' 0, 'WONK' 1;
   will-change: transform, opacity; /* JS đưa vào theo vị trí cuộn */
@@ -496,7 +568,7 @@
   font-family: var(--sans);
   font-weight: 600;
   font-style: italic;
-  font-size: calc(24 * var(--u));
+  font-size: calc(20 * var(--u));
 }
 /* Tiêu đề và body KHÔNG chạy theo thời gian: HeroScroller đưa chúng vào theo
    vị trí cuộn (tiêu đề trước, body sát sau), để cuộn tới đâu đọc được tới đó. */
@@ -515,7 +587,10 @@
   position: relative;
   z-index: 20;
   background: var(--paper);
-  padding: 200px 0 0;
+  /* Khung dính của section 2 đã có sẵn khoảng trống dưới nhân vật thấp nhất:
+     41 design-px, cộng phần dư khi màn cao hơn sân khấu 982 (sân khấu căn
+     giữa). Trừ đi để "Tépup là gì?" → "Học như thế nào?" cũng đúng --sec-gap. */
+  padding-top: max(24px, calc(var(--sec-gap) - 41 * var(--u) - (100vh - 982 * var(--u)) / 2));
 }
 .lp-flow::before {
   content: '';
@@ -529,20 +604,20 @@
   position: relative;
 }
 
-/* container 1240 của Figma, gap 200 giữa các section */
+/* container 1240 của Figma, cách nhau --sec-gap */
 .lp-sections {
   width: min(1240px, calc(100vw - 48px));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 200px;
+  gap: var(--sec-gap);
 }
 
 .lp-h2 {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
-  font-size: 70px;
+  font-size: 54px;
   line-height: 1.233;
   font-variation-settings: 'SOFT' 0, 'WONK' 1;
   color: var(--o);
@@ -554,34 +629,34 @@
 .lp-sub {
   font-size: 18px;
   line-height: 28px;
-  color: #000;
+  color: var(--ink);
 }
 .lp-em {
   font-weight: 600;
   font-style: italic;
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .lp-sec__head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   text-align: center;
   margin: 0 auto;
 }
 
 .lp-card__title {
   font-weight: 600;
-  font-size: 28px;
-  /* 1.25 chứ không bằng đúng cỡ chữ: tiêu đề hai dòng thì dấu tiếng Việt không chạm nhau */
-  line-height: 1.25;
+  font-size: 20px;
+  /* 28/20 = 1.4: tiêu đề hai dòng thì dấu tiếng Việt không chạm nhau */
+  line-height: 28px;
   text-wrap: balance;
   color: var(--ink);
 }
 .lp-card__body {
   font-weight: 400;
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 14px;
+  line-height: 24px;
   color: var(--ink);
 }
 .lp-icon {
@@ -596,13 +671,13 @@
   scroll-margin-top: 110px;
 }
 
-/* --- A · Học như thế nào? --- */
+/* --- A · Học như thế nào? (Figma 229:5150: 2 cột × 420, gap 60/48) --- */
 .lp-how {
-  width: min(1080px, 100%);
+  width: min(900px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 60px;
+  gap: 48px;
 }
 /* Figma để tiêu đề tràn khỏi khối 520px và nằm gọn một dòng; bó lại đúng
    520px thì "Học như thế nào?" bị bẻ đôi. */
@@ -612,8 +687,8 @@
 .lp-how__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 120px;
-  row-gap: 80px;
+  column-gap: 60px;
+  row-gap: 48px;
 }
 .lp-how__item {
   display: flex;
@@ -623,36 +698,36 @@
 .lp-how__item > div:last-child {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 /* --- C · Nền tảng mở cho tất cả --- */
 .lp-open {
-  width: min(1000px, 100%);
+  width: min(768px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 60px;
+  gap: 48px;
 }
 .lp-open__text {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
 }
 /* Figma: tiêu đề căn giữa, riêng phần thân căn trái. */
 .lp-open__text > .lp-h2 {
   text-align: center;
 }
-/* khoảng cách giữa các đoạn là 28px — trong Figma đây là một dòng trống của
+/* khoảng cách giữa các đoạn là 24px — trong Figma đây là một dòng trống của
    chính text node, không phải gap của khối */
 .lp-open__paras {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 .lp-open__text p {
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 14px;
+  line-height: 24px;
   color: var(--ink);
 }
 .lp-open__text strong {
@@ -673,28 +748,31 @@
   gap: 20px;
 }
 
-/* nút dùng chung cho section C và D */
+/* nút dùng chung cho hero và section "Nền tảng mở" (Figma 505:74063/74069) */
 .lp-btn {
-  height: 56px;
+  height: 48px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
   padding: 8px 24px 8px 28px;
   border-radius: 1000px;
   font-weight: 600;
-  font-size: 20px;
-  line-height: 25.3px;
+  font-size: 16px;
+  line-height: normal;
+  white-space: nowrap;
   text-decoration: none;
   transition: background 0.18s, color 0.18s;
 }
 .lp-btn svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: none;
 }
 .lp-btn--solid {
   background: var(--o);
   color: #fff;
+  padding: 8px 20px 8px 24px;
 }
 .lp-btn--solid:hover {
   background: #c9351f;
@@ -708,89 +786,81 @@
   color: var(--paper);
 }
 
-/* --- D · CTA Sẵn sàng bắt đầu --- */
+/* Khối tối của banner → đường kẻ footer = --sec-gap + --foot-extra. SiteFooter
+   có sẵn padding-top 41px (mobile 32px) phía trên đường kẻ nên trừ đi. */
+.lp-flow .site-footer {
+  margin-top: calc(var(--sec-gap) + var(--foot-extra) - 41px);
+}
+
+/* --- D · Banner CTA "Sẵn sàng bắt đầu" (Figma 518:90908) ---
+   Khung rộng 1078: khối tối 1040 × 240 (bo 40), bưu thiếp 465 × 323 nghiêng
+   -4° neo mép phải, tràn trên/dưới khối tối ~50px vào khoảng trống giữa các
+   section. Khung chỉ cao bằng khối tối, để khoảng cách section đo từ mép khối. */
 .lp-final {
+  position: relative;
+  width: min(1078px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+}
+.lp-final__card {
+  width: min(1040px, 100%);
+  min-height: 240px;
   background: var(--ink);
   border-radius: 40px;
-  padding: 40px 60px;
-}
-.lp-final__inner {
+  /* chừa bên phải cho bưu thiếp, để chữ không chui dưới nó */
+  padding: 40px 460px 40px 43px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  justify-content: center;
   align-items: flex-start;
+  gap: 28px;
 }
 .lp-final__head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+}
+.lp-final .lp-h2 {
+  white-space: nowrap;
 }
 .lp-final .lp-h2 .lp-b {
-  color: var(--paper);
+  color: #fff;
 }
 .lp-final__sub {
-  font-size: 18px;
-  line-height: 28px;
-  color: var(--paper);
+  font-size: 14px;
+  line-height: 24px;
+  color: #fff;
 }
 .lp-final__sub strong {
-  font-weight: 600;
+  font-weight: 700;
 }
-
-/* ============================================================================
-   FOOTER — không có trong Figma, dựng theo cùng bộ token.
-   Cố ý để nền giấy chứ không nền tối: ngay phía trên đã là card CTA #313131,
-   hai khối tối liền nhau sẽ dính vào làm một.
-   ========================================================================= */
-
-.lp-footer {
-  margin-top: 200px;
-  border-top: 1px solid rgb(49 49 49 / 12%);
-  padding: 48px 0 56px;
+.lp-final__postcard {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: min(465px, 44%);
+  translate: 0 -50%;
+  rotate: -4deg;
 }
-.lp-footer__inner {
-  width: min(1240px, calc(100vw - 48px));
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 32px;
+/* Ảnh nằm trong một khung đứng yên: khung là vùng rê chuột, chỉ ảnh bên trong
+   chuyển động. Nếu để chính ảnh vừa nhận hover vừa xoay thì mép ảnh trượt khỏi
+   con trỏ, hover bật/tắt liên tục (giật). */
+.lp-final__postcard img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 18%));
+  transition:
+    rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.lp-footer__logo {
-  height: 44px;
-  width: auto;
-}
-.lp-footer__tagline {
-  margin-top: 10px;
-  font-size: 16px;
-  line-height: 24px;
-  color: rgb(49 49 49 / 70%);
-}
-.lp-footer__nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-}
-.lp-footer__nav a {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 22.2px;
-  color: var(--ink-900);
-  font-variation-settings: 'SOFT' 0, 'WONK' 1;
-  text-decoration: none;
-  transition: color 0.18s;
-}
-.lp-footer__nav a:hover {
-  color: var(--o);
-}
-.lp-footer__legal {
-  width: min(1240px, calc(100vw - 48px));
-  margin: 40px auto 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: rgb(49 49 49 / 50%);
+/* Chỉ khi rê chuột vào bưu thiếp (không phải nút, chữ hay nền banner): nghiêng
+   nhẹ sang phải (-4° → -1.5°) và nhấc lên chút. Chỉ máy có chuột. */
+@media (hover: hover) and (pointer: fine) {
+  .lp-final__postcard:hover img {
+    rotate: 2.5deg;
+    translate: 0 -4px;
+  }
 }
 
 /* ============================================================================
@@ -798,24 +868,18 @@
    ========================================================================= */
 
 @media (max-width: 1100px) {
-  .lp-sections {
-    gap: 140px;
-  }
-  .lp-flow {
-    padding-top: 140px;
-  }
-  .lp-footer {
-    margin-top: 140px;
+  .lp {
+    --sec-gap: 140px;
   }
   .lp-h2 {
-    font-size: 52px;
+    font-size: 46px;
   }
   .lp-how__grid {
-    column-gap: 64px;
-    row-gap: 56px;
+    column-gap: 48px;
   }
-  .lp-final {
-    padding: 40px;
+  /* bưu thiếp nhỏ lại theo khung, chữ chừa chỗ tương ứng */
+  .lp-final__card {
+    padding-right: 44%;
   }
 }
 
@@ -841,10 +905,10 @@
    ========================================================================= */
 
 @media (max-width: 640px) {
-  /* header: hamburger (trái) + logo (giữa), link và CTA dồn vào dropdown */
-  /* A paper-coloured bar rather than a floating logo: section 2 and the sections after it
-     scroll up under the header, and text showed through behind the logo. No backdrop blur:
-     repainting a blur over moving content is what makes cheap phones stutter. */
+  /* header: hamburger không nền (trái) + logo căn giữa; link và "Bắt đầu học"
+     dồn vào dropdown. Nền như desktop: đầu trang trong suốt, cuộn xuống (hoặc
+     mở menu) thì nền #F2F2F2 đặc hiện ra để chữ phía sau không lộ qua logo.
+     Không blur: máy yếu vẽ lại blur trên nội dung đang trôi sẽ giật. */
   .lp-hdr {
     top: 0;
     left: 0;
@@ -854,45 +918,44 @@
     gap: 0;
     justify-content: flex-start;
     white-space: normal;
-    background: var(--paper); /* đặc: chữ phía sau không lộ qua */
-    box-shadow: 0 1px 0 rgb(0 0 0 / 5%);
+    background: transparent;
+    transition: background-color var(--menu-in) var(--menu-ease);
+  }
+  .lp-hdr.is-scrolled,
+  .lp-hdr.is-open {
+    background: var(--hdr-bg);
   }
   .lp-hdr::before {
     display: none;
   }
   .lp-burger {
     display: flex;
+    background: none;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .lp-hdr__logo {
     height: 42px;
     position: absolute;
-    top: 13px; /* level with the burger, inside the 64px bar */
-    /* ngay cạnh hamburger, chừa chỗ cho nút "Bắt đầu học" ở góc phải */
-    left: 70px;
+    top: 13px; /* ngang hàng hamburger, trong thanh 64px */
+    left: 50%;
+    transform: translateX(-50%);
   }
   .lp-hdr__nav {
     display: none;
   }
-  /* "Bắt đầu học" ở góc phải, ngang hàng hamburger (landing không có nút Cài đặt:
-     nút ⚙ chỉ có ở các trang sau, components/paper/PaperHeader). */
+  /* nút "Bắt đầu học" chỉ còn trong dropdown trên mobile */
   .lp-hdr > .lp-cta {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    height: 42px;
-    padding: 0 12px 0 14px;
-    font-size: 14px;
-    gap: 2px;
+    display: none;
   }
-  .lp-hdr > .lp-cta svg {
-    width: 18px;
-    height: 18px;
-  }
+  /* Dropdown luôn có trong DOM; mở/đóng bằng opacity + trượt + phóng nhẹ từ mép
+     trên. Đóng nhanh hơn mở. visibility trễ khi đóng để chuyển động kịp chạy
+     hết rồi mới ẩn hẳn (link còn `inert` từ JSX nên không bấm/tab nhầm). */
   .lp-mmenu {
+    display: flex;
     position: absolute;
-    top: 70px; /* 56px below the logo, as before; the header now starts at 0 with 14px padding */
+    top: 70px; /* ngay dưới thanh 64px */
     left: 50%;
-    transform: translateX(-50%);
     width: calc(100vw - 32px);
     background: #fff;
     border-radius: 20px;
@@ -900,11 +963,41 @@
     flex-direction: column;
     gap: 4px;
     box-shadow: 0 14px 36px rgb(0 0 0 / 16%);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(-8px) scale(0.96);
+    transition:
+      opacity var(--menu-out) ease-in,
+      transform var(--menu-out) ease-in,
+      visibility 0s linear var(--menu-out);
   }
   .lp-hdr.is-open .lp-mmenu {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%);
+    transition:
+      opacity var(--menu-in) var(--menu-ease),
+      transform var(--menu-in) var(--menu-ease),
+      visibility 0s;
   }
-  .lp-mmenu a {
+  /* các mục hiện nối tiếp (30ms/mục) khi mở; khi đóng tắt cùng lúc */
+  .lp-mmenu > * {
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 120ms ease-in,
+      translate 120ms ease-in;
+  }
+  .lp-hdr.is-open .lp-mmenu > * {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--menu-in) var(--menu-ease),
+      translate var(--menu-in) var(--menu-ease);
+    transition-delay: calc(60ms + var(--i, 0) * 30ms);
+  }
+  .lp-mmenu a:not(.lp-cta) {
     font-family: var(--serif);
     font-weight: 600;
     font-size: 18px;
@@ -913,22 +1006,40 @@
     padding: 11px 12px;
     border-radius: 12px;
     font-variation-settings: 'SOFT' 0, 'WONK' 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* phản hồi khi chạm thay cho vệt xám mặc định của iOS */
+  .lp-mmenu a:not(.lp-cta):active {
+    background: #f2f2f2;
   }
   .lp-mmenu a.is-active {
     color: var(--o);
   }
+  /* "Bắt đầu học" giữ nguyên dáng nút CTA (pill bo tròn + chấm trắng, chữ sans
+     như ở header desktop), không kéo dài thành một hàng menu. Thẳng mép chữ
+     với các link phía trên. */
   .lp-mmenu .lp-cta {
-    margin-top: 8px;
-    height: auto;
-    padding: 12px;
-    border: none;
-    justify-content: center;
-    gap: 6px;
+    align-self: flex-start;
+    margin: 8px 0 4px 12px;
     color: #fff;
+    -webkit-tap-highlight-color: transparent;
   }
-  .lp-mmenu .lp-cta svg {
-    width: 20px;
-    height: 20px;
+  .lp-mmenu .lp-cta:active {
+    background: #c9351f;
+  }
+  /* Lớp phủ trong suốt phía sau menu (không tô tối màn hình): chỉ để chạm ra
+     ngoài menu thì đóng (LandingHeader), và chạm đó không bấm nhầm vào trang. */
+  .lp-mbackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: transparent;
+    visibility: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lp-mbackdrop.is-open {
+    visibility: visible;
   }
 
   /* sân khấu trả về full viewport: toạ độ % bên dưới ăn theo viewport */
@@ -943,6 +1054,7 @@
   /* section 1 — thu lại cho vừa */
   .lp-p1-center {
     top: 37%;
+    transform: translate(-50%, -50%);
     width: 88vw;
     gap: 18px;
   }
@@ -967,12 +1079,16 @@
   .lp-p1-ctas .lp-btn {
     height: 48px;
     padding: 0 18px;
-    font-size: 16px;
-    justify-content: center;
-    white-space: nowrap;
   }
+  /* Nền nâu: giữ đúng tỉ lệ hình 1513×111 theo bề ngang màn (vòm ~12px như bản
+     desktop thu nhỏ) thay vì bóp ngang làm cong gấp ~4 lần; phần dưới vòm tô
+     cùng màu (#9B8A8A trong ground.svg) để dải đất vẫn cao 11.3vh. */
   .lp-ground {
     height: 11.3vh;
+    background: linear-gradient(#9b8a8a, #9b8a8a) 0 calc(100vw * 111 / 1513 - 1px) / 100% 100% no-repeat;
+  }
+  .lp-ground img {
+    height: calc(100vw * 111 / 1513);
   }
 
   /* băng chuyền → marquee ngang. Bề rộng giữ đúng tỉ lệ scale của bản web
@@ -984,8 +1100,8 @@
     width: max-content;
     height: auto;
     align-items: flex-end;
-    animation-duration: 20s;
-    animation-timing-function: steps(20, end);
+    /* cùng tốc độ px/giây với bản desktop (một bản cast mobile ≈ 2.7 màn) */
+    animation-duration: 25s;
   }
   .lp-cast {
     width: auto;
@@ -1007,68 +1123,92 @@
   .lp-cast .lp-c18 { width: 25vw; }
   .lp-cast .lp-c19 { width: 33vw; }
 
-  /* section 2 — chữ lên trên; 4 nhân vật rải so le dưới đáy; bỏ đường kẻ */
-  /* Neo từ mép trên (ngay dưới header 64px) thay vì căn giữa ở 28%: đoạn giới thiệu
-     dài hơn thì chỉ kéo xuống dưới, không chạm header, và chừa chỗ cho nhân vật. */
+  /* section 2 — chữ lên trên; cụm minh hoạ mobile neo đáy (xem dưới) */
+  /* Neo từ mép trên thay vì căn giữa: đoạn giới thiệu dài hơn thì chỉ kéo xuống
+     dưới, không chạm header. Cách header thoáng hơn (~14% chiều cao màn, trong
+     84–128px) để khối chữ nằm gần giữa, dễ đọc; cụm minh hoạ bên dưới tự thu
+     nhỏ theo chỗ còn lại (--m-room) nên không bị đè. */
   .lp-p2-center {
-    top: 84px;
+    top: clamp(84px, 14vh, 128px);
     transform: translate(-50%, 0);
     width: 90vw;
     gap: 14px;
   }
   .lp-p2-title {
-    font-size: clamp(30px, 8vw, 40px);
-    line-height: 1.12;
+    font-size: 30px;
+    line-height: 1.2;
   }
   .lp-p2-body {
     gap: 14px;
   }
-  /* cùng cỡ với mô tả của "Học như thế nào?" (15/23) */
+  /* cùng cỡ với mô tả của "Học như thế nào?" (14/22) */
   .lp-p2-body p {
-    font-size: 15px;
-    line-height: 23px;
+    font-size: 14px;
+    line-height: 22px;
     text-wrap: pretty; /* không để một chữ rơi xuống dòng cuối */
   }
   .lp-p2-body .lp-em {
-    font-size: 17px;
+    font-size: 16px;
   }
   .lp-p2-body br {
     display: none;
   }
-  .lp-redline {
+  /* Cụm minh hoạ mobile (Figma 526:91033, khung 414 × 345): 5 nhân vật nối
+     bằng nét đỏ riêng, neo đáy màn (cách 24px), căn giữa ngang.
+     --mk = px thật mỗi design-px: theo bề ngang màn, nhưng thu nhỏ thêm nếu chỗ
+     trống dưới đoạn chữ (--m-room, HeroScroller đo) không đủ, để không đè chữ.
+     Toạ độ dưới đây là TÂM mỗi nhân vật trong khung 414 × 345. */
+  .lp-page--2 {
+    --mk: min(calc(100vw / 414), calc((var(--m-room, 9999px) - 40px) / 345));
+  }
+  .lp-redline--d {
     display: none;
   }
-  /* 4 nhân vật rải ra (giữ aspect), không chồng nhau, nằm dưới khối chữ */
-  .lp-ch--05 { display: none; }
-  .lp-ch--10 { left: 16%; top: 74%; width: 20vw; }
-  .lp-ch--07 { left: 80%; top: 66%; width: 27vw; }
-  .lp-ch--04 { left: 30%; top: 90%; width: 40vw; }
-  .lp-ch--06 { left: 73%; top: 88%; width: 35vw; }
+  .lp-redline--m {
+    display: block;
+    left: calc(50% - 207 * var(--mk));
+    top: auto;
+    bottom: calc(24px + (345 - 84.67 - 166.17) * var(--mk));
+    transform: none;
+    width: calc(414.5 * var(--mk));
+  }
+  .lp-ch {
+    --d: var(--dm);
+  }
+  .lp-ch--05 { left: calc(50% + (43.8 - 207) * var(--mk));  top: calc(100% - 24px - (345 - 151.3) * var(--mk)); width: calc(62.7 * var(--mk)); }
+  .lp-ch--10 { left: calc(50% + (123.4 - 207) * var(--mk)); top: calc(100% - 24px - (345 - 70.1) * var(--mk));  width: calc(62.7 * var(--mk)); }
+  .lp-ch--04 { left: calc(50% + (136.3 - 207) * var(--mk)); top: calc(100% - 24px - (345 - 282.1) * var(--mk)); width: calc(107.5 * var(--mk)); }
+  .lp-ch--06 { left: calc(50% + (284.8 - 207) * var(--mk)); top: calc(100% - 24px - (345 - 236.5) * var(--mk)); width: calc(89.6 * var(--mk)); }
+  .lp-ch--07 { left: calc(50% + (360 - 207) * var(--mk));   top: calc(100% - 24px - (345 - 74.4) * var(--mk));  width: calc(125.4 * var(--mk)); }
 
   /* các section sau */
+  .lp {
+    --sec-gap: 96px;
+    --foot-extra: 32px;
+  }
+  /* mobile bố trí section 2 riêng (chữ trên, nhân vật sát đáy), không có khoảng
+     trống đáy để trừ */
   .lp-flow {
-    padding-top: 96px;
+    padding-top: var(--sec-gap);
   }
   .lp-sections {
     width: calc(100vw - 40px);
-    gap: 96px;
   }
   .lp-h2 {
-    font-size: 36px;
+    font-size: 30px;
   }
   .lp-sub,
   .lp-open__text p,
-  .lp-card__body,
-  .lp-final__sub {
-    font-size: 16px;
-    line-height: 26px;
+  .lp-card__body {
+    font-size: 14px;
+    line-height: 22px;
   }
   .lp-em {
-    font-size: 20px;
+    font-size: 16px;
   }
   .lp-card__title {
-    font-size: 22px;
-    line-height: 30px;
+    font-size: 17px;
+    line-height: 24px;
   }
   /* "Học như thế nào?": mỗi mục là một hàng ngang (icon nhỏ trái, chữ phải) thay
      vì icon to chồng lên tiêu đề — bốn mục gọn trong khoảng một màn hình. */
@@ -1094,7 +1234,7 @@
     flex: none;
   }
   .lp-how .lp-card__title {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 24px;
     text-wrap: pretty; /* lấp đầy dòng đầu, chỉ xuống dòng khi thật sự cần */
   }
@@ -1102,30 +1242,42 @@
     text-wrap: balance;
   }
   .lp-how .lp-card__body {
-    font-size: 15px;
-    line-height: 23px;
+    font-size: 14px;
+    line-height: 22px;
   }
   .lp-icon {
     width: 56px;
     height: 56px;
   }
+  .lp-flow .site-footer {
+    margin-top: calc(var(--sec-gap) + var(--foot-extra) - 32px);
+  }
+  /* banner CTA: bưu thiếp lên trên, đè lên mép trên khối tối */
   .lp-final {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lp-final__postcard {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1;
+    order: -1; /* trong DOM nằm sau khối tối; mobile đưa lên trên */
+    width: min(78%, 340px);
+    align-self: center;
+    translate: none;
+    margin-bottom: -64px;
+  }
+  .lp-final__card {
     border-radius: 28px;
-    padding: 32px 24px;
+    padding: 88px 24px 32px;
+    gap: 24px;
+    align-items: center;
+    text-align: center;
   }
-  .lp-btn {
-    font-size: 17px;
-    padding: 8px 20px 8px 24px;
-  }
-  .lp-footer {
-    margin-top: 96px;
-  }
-  .lp-footer__inner,
-  .lp-footer__legal {
-    width: calc(100vw - 40px);
-  }
-  .lp-footer__nav {
-    gap: 20px;
+  .lp-final .lp-h2 {
+    white-space: normal;
   }
 }
 
@@ -1187,17 +1339,16 @@
     stroke-dashoffset: 0 !important;
     animation: none !important;
   }
-}
-
-/* Điện thoại thấp (iPhone SE…): đoạn giới thiệu chiếm gần nửa màn, chỉ giữ hai
-   nhân vật ở đáy để không đè lên chữ. */
-@media (max-width: 640px) and (max-height: 720px) {
-  .lp-ch--10,
-  .lp-ch--07 {
-    display: none;
+  /* menu mobile: chỉ hiện/ẩn dần, không trượt, không nối tiếp */
+  .lp-mmenu,
+  .lp-hdr.is-open .lp-mmenu {
+    transform: translateX(-50%);
   }
-  .lp-ch--04 { top: 89%; width: 36vw; }
-  .lp-ch--06 { top: 87%; width: 31vw; }
+  .lp-mmenu > *,
+  .lp-hdr.is-open .lp-mmenu > * {
+    translate: none;
+    transition-delay: 0s;
+  }
 }
 
 /* Màn rất thấp (iPhone SE đời đầu, ~568px): slogan + câu giới thiệu + 2 CTA không
@@ -1217,8 +1368,9 @@
     height: 42px;
     font-size: 15px;
   }
-  /* "Tépup là gì?" chiếm gần hết màn: bỏ nhân vật để không đè lên chữ */
-  .lp-page--2 .lp-ch {
+  /* "Tépup là gì?" chiếm gần hết màn: bỏ cụm minh hoạ để không đè lên chữ */
+  .lp-page--2 .lp-ch,
+  .lp-redline--m {
     display: none;
   }
 }

@@ -1,7 +1,7 @@
 import { fraunces, beVietnam } from '@/lib/fonts/paper';
 import PaperHeader from '@/components/paper/PaperHeader';
 import BottomTabBar from '@/components/mobile/BottomTabBar';
-import LicenceFooterLine from '@/components/LicenceFooterLine';
+import SiteFooter from '@/components/site-footer/SiteFooter';
 import '@/app/paper.css';
 
 /**
@@ -25,13 +25,7 @@ export default function PaperShell({
       {/* Chừa chỗ cho thanh tab dính ở đáy trên mobile. */}
       <div className="paper-page pb-tab-bar md:pb-0">
         {children}
-        {/* Same for every visitor (cache-safe). */}
-        <footer className="px-4 py-6 text-center">
-          <LicenceFooterLine
-            className="text-xs text-[color:var(--muted)]"
-            linkClassName="underline underline-offset-2 hover:text-[color:var(--ink-strong)]"
-          />
-        </footer>
+        <SiteFooter />
       </div>
       <BottomTabBar />
     </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { fraunces, beVietnam } from '@/lib/fonts/paper';
 import PaperHeader from '@/components/paper/PaperHeader';
 import BottomTabBar from '@/components/mobile/BottomTabBar';
-import LicenceFooterLine from '@/components/LicenceFooterLine';
+import SiteFooter from '@/components/site-footer/SiteFooter';
 import '../paper.css';
 import './courses-hub.css';
 
@@ -24,13 +24,7 @@ export default function CoursesHubLayout({ children }: { children: React.ReactNo
       {/* Chừa chỗ cho thanh tab dính ở đáy trên mobile. */}
       <div className="ch-page pb-tab-bar md:pb-0">
         {children}
-        {/* Same for every visitor (cache-safe). Colour from the hub's theme token. */}
-        <footer className="px-4 py-6 text-center">
-          <LicenceFooterLine
-            className="text-xs text-[color:var(--muted)]"
-            linkClassName="underline underline-offset-2 hover:text-[color:var(--ink-strong)]"
-          />
-        </footer>
+        <SiteFooter />
       </div>
       <BottomTabBar />
     </div>

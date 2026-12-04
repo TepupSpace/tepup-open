@@ -1,5 +1,5 @@
 import Link from '@/components/ui/AppLink';
-import { IconArrow, IconHandTap } from '../icons';
+import { IconArrow, IconPen } from '../icons';
 
 /** Section "Nền tảng mở cho tất cả" — Figma 140:5491 › Frame 1597880634. */
 
@@ -34,7 +34,7 @@ export default function OpenSection() {
       <div className="lp-open__actions">
         <Link href="/contributor" className="lp-btn lp-btn--solid">
           Trở thành người đóng góp
-          <IconHandTap />
+          <IconPen />
         </Link>
         <Link href="/contributor-guide" className="lp-btn lp-btn--outline">
           Tìm hiểu cách đóng góp
