@@ -12,3 +12,5 @@ export { default as PairMatchBlockComponent } from './PairMatchBlock';
 export { default as FlipCardBlockComponent } from './FlipCardBlock';
 export { default as SortBucketBlockComponent } from './SortBucketBlock';
 export { default as ListenBlockComponent } from './ListenBlock';
+export { default as ChartBlockComponent } from './ChartBlock';
+export { default as ExperimentBlockComponent } from './ExperimentBlock';

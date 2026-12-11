@@ -442,6 +442,64 @@ export const BLOCK_SPECS: Record<string, BlockSpec> = {
     },
   },
 
+  chart: {
+    label: 'Biểu đồ',
+    purpose:
+      'Biểu đồ số liệu: cột (đơn, nhóm, chồng, ngang), đường, miền, phân tán, kết hợp cột + đường có trục phụ, hoặc tròn / vành khuyên. Dùng để trình bày kết quả nghiên cứu, số liệu thống kê thay cho ảnh tĩnh.',
+    fields: [
+      '`variant`: "cartesian" (cột/đường/miền/phân tán) hoặc "pie" (tròn).',
+      '`categories`: nhãn trục ngang (cartesian, trừ phân tán).',
+      '`series`: mỗi dãy có `name`, `kind` (bar | line | area | scatter), `data` (một số cho mỗi nhãn; scatter là các điểm {x, y}), `color` (blue | amber | emerald | rose | orange | teal | red | lime | yellow | slate), `axis` (left | right, tuỳ chọn), `stack` (tuỳ chọn, các dãy cùng stack thì chồng).',
+      '`axes`: `left`/`right` có `label`, `min`, `max`, `unit` (vd. "%"); `x` có `label`.',
+      '`orientation` (tuỳ chọn): "horizontal" cho cột ngang.',
+      '`pies` (pie): 1-4 hình, mỗi hình có `label` và `slices` [{label, value, color}]; `donut: true` để vẽ vành khuyên.',
+      '`title`, `caption`, `source` (tuỳ chọn, markdown inline; `source` ghi nguồn số liệu).',
+    ],
+    rules: [
+      'Số liệu phải có nguồn thật, ghi trong `source`.',
+      'Mỗi dãy cột/đường/miền có đúng bằng số phần tử của `categories`.',
+      'Không trộn dãy phân tán với cột/đường.',
+      'Không phân biệt dãy chỉ bằng màu: đặt tên dãy rõ ràng.',
+    ],
+    example: {
+      type: 'chart',
+      title: 'Ước lượng tỉ lệ ủng hộ',
+      variant: 'cartesian',
+      categories: ['1 người nói 1 lần', '1 người nói 3 lần', '3 người, mỗi người 1 lần'],
+      series: [{ name: 'Ước lượng trung bình', kind: 'bar', data: [57, 66, 72], color: 'blue' }],
+      axes: { left: { label: '% ủng hộ', min: 0, max: 100, unit: '%' } },
+      source: 'Weaver và cộng sự (2007), nghiên cứu 1A',
+    },
+  },
+  experiment: {
+    label: 'Thí nghiệm nhiều bước',
+    purpose:
+      'Kể lại một thí nghiệm theo từng bước trên một sân khấu vector (người que, hình khối, chữ, bong bóng thoại). Người học bấm Tiếp/Lùi ngay trong block; mỗi bước có thể có một đoạn chuyển động ngắn rồi dừng. Bước cuối có thể là biểu đồ kết quả.',
+    fields: [
+      '`title`; `stage`: {width: 800, height: ≤ 800}.',
+      '`actors`: diễn viên với `id`, `kind` (stick | rect | circle | line | arrow | text | bubble | path | image) và trạng thái đầu: `x`, `y`, `scale`, `opacity`, `color`, `fill`, `w`, `h`, `r`, `x2`, `y2`, `text`, `size`, `pose` (stand | raise-hand | point | talk | think | shrug | head-down | sit | write | wave), `mood` (neutral | happy | worried | surprised | awkward | sad), `flip`.',
+      '`steps`: mỗi bước có `caption` (markdown inline), `alt` (mô tả khung hình cuối cho trình đọc màn hình), `changes` [{actor, delay (ms), dur (ms), to: {…thuộc tính mới}}], hoặc `chart` (biểu đồ thay cho sân khấu).',
+    ],
+    rules: [
+      'Chuyển động của một bước (delay + dur) không quá 4 giây.',
+      'Mỗi bước một ý; lời dẫn 1-2 câu.',
+      'Ẩn diễn viên chưa xuất hiện bằng `opacity: 0`, rồi hiện ở bước sau bằng `opacity: 1`.',
+    ],
+    example: {
+      type: 'experiment',
+      title: 'Thí nghiệm của Asch',
+      stage: { width: 800, height: 450 },
+      actors: [
+        { id: 'p1', kind: 'stick', x: 200, y: 330, pose: 'stand' },
+        { id: 'b1', kind: 'bubble', x: 260, y: 140, text: 'B', opacity: 0 },
+      ],
+      steps: [
+        { caption: 'Mỗi người lần lượt nói to đáp án.', alt: 'Một người que đứng.' },
+        { caption: 'Người đầu tiên nói "B".', alt: 'Người que nói B.', changes: [{ actor: 'p1', dur: 500, to: { pose: 'talk' } }, { actor: 'b1', delay: 300, dur: 400, to: { opacity: 1 } }] },
+      ],
+    },
+  },
+
   'pair-match': {
     label: 'Nối cặp',
     purpose: 'Người học nối mỗi mục cột trái (khái niệm) với mục đúng ở cột phải (định nghĩa/ví dụ).',

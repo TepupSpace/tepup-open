@@ -2,9 +2,9 @@ import {
   Type, Image, Lightbulb, ListChecks, BookOpen,
   Calculator, SlidersHorizontal, PieChart, ScanSearch, Users, Thermometer,
   Puzzle, TrendingUp, BarChart3, Sliders, Brain, Zap, Milestone,
-  Waypoints, SquareStack, Boxes, FlaskConical, Grid3x3, ImageIcon, GitBranch, Headphones,
+  Waypoints, SquareStack, Boxes, FlaskConical, Grid3x3, ImageIcon, GitBranch, Headphones, ChartColumnBig, Clapperboard,
 } from 'lucide-react';
-import type { ContentBlock, CalculatorBlock, SliderSimulatorBlock, BudgetAllocatorBlock, BiasDetectorBlock, ImageBiasDetectorBlock, BranchDiagnosisBlock, PerspectiveSwitchBlock, HotColdGuessBlock, RuleDiscoveryBlock, BaseRateCrowdBlock, PairMatchBlock, FlipCardBlock, SortBucketBlock, ListenBlock, CustomBlockTypeFull } from './types';
+import type { ContentBlock, CalculatorBlock, SliderSimulatorBlock, BudgetAllocatorBlock, BiasDetectorBlock, ImageBiasDetectorBlock, BranchDiagnosisBlock, PerspectiveSwitchBlock, HotColdGuessBlock, RuleDiscoveryBlock, BaseRateCrowdBlock, ChartBlock, ExperimentBlock, PairMatchBlock, FlipCardBlock, SortBucketBlock, ListenBlock, CustomBlockTypeFull } from './types';
 import type { CustomBlockInstance } from '@/lib/types/custom-block';
 
 /**
@@ -39,6 +39,8 @@ export const blockTypes: { type: string; label: string; icon: React.ElementType;
   { type: 'calculator', label: 'Máy tính', icon: Calculator, group: 'explainer' },
   { type: 'slider-simulator', label: 'Simulator', icon: SlidersHorizontal, group: 'explainer' },
   { type: 'base-rate-crowd', label: 'Đám đông tỉ lệ nền', icon: Grid3x3, group: 'explainer' },
+  { type: 'chart', label: 'Biểu đồ', icon: ChartColumnBig, group: 'explainer' },
+  { type: 'experiment', label: 'Thí nghiệm nhiều bước', icon: Clapperboard, group: 'explainer' },
   { type: 'budget-allocator', label: 'Phân bổ ngân sách', icon: PieChart, group: 'explainer' },
 ];
 
@@ -72,6 +74,8 @@ const BLOCK_HUE: Record<string, BlockHue> = {
   'hot-cold-guess':     'teal',
   'rule-discovery':     'indigo',
   'base-rate-crowd':    'sky',
+  'chart':              'indigo',
+  'experiment':         'violet',
   'custom':             'violet',
   'step-break':         'sky',
 };
@@ -181,6 +185,10 @@ export function getBlockPreview(block: ContentBlock): string {
       return block.title || block.question?.slice(0, 60) || '(Tìm quy luật)';
     case 'base-rate-crowd':
       return block.title || block.description?.slice(0, 60) || '(Đám đông tỉ lệ nền)';
+    case 'chart':
+      return block.title || `Biểu đồ: ${block.series?.length ?? block.pies?.length ?? 0} dãy`;
+    case 'experiment':
+      return block.title || `Thí nghiệm: ${block.steps?.length ?? 0} bước`;
     case 'pair-match':
       return block.title || `Nối cặp: ${block.pairs?.length ?? 0} cặp`;
     case 'flip-card':
@@ -340,6 +348,37 @@ export function createEmptyBlock(type: string): ContentBlock {
         targetGroupId: 'g1',
         insight: '',
       } as BaseRateCrowdBlock;
+    case 'chart':
+      return {
+        type: 'chart',
+        title: '',
+        variant: 'cartesian',
+        categories: ['Nhóm A', 'Nhóm B', 'Nhóm C'],
+        series: [{ name: 'Dãy 1', kind: 'bar', data: [30, 50, 70], color: 'blue' }],
+        axes: { left: { min: 0, unit: '%' } },
+        source: '',
+      } as ChartBlock;
+    case 'experiment':
+      return {
+        type: 'experiment',
+        title: 'Thí nghiệm',
+        stage: { width: 800, height: 450 },
+        actors: [
+          { id: 'nguoi', kind: 'stick', x: 400, y: 330, pose: 'stand' },
+          { id: 'loi', kind: 'bubble', x: 470, y: 120, text: 'Xin chào', opacity: 0 },
+        ],
+        steps: [
+          { caption: 'Bước 1: giới thiệu.', alt: 'Một người que đứng giữa sân khấu.' },
+          {
+            caption: 'Bước 2: người que lên tiếng.',
+            alt: 'Người que giơ tay và nói "Xin chào".',
+            changes: [
+              { actor: 'nguoi', dur: 500, to: { pose: 'wave', mood: 'happy' } },
+              { actor: 'loi', delay: 300, dur: 400, to: { opacity: 1 } },
+            ],
+          },
+        ],
+      } as ExperimentBlock;
     case 'pair-match':
       return {
         type: 'pair-match',

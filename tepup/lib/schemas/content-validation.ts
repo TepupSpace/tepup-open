@@ -114,6 +114,21 @@ function checkMediaFields(block: Obj, path: string, issues: Issues) {
         });
       }
       break;
+    case 'experiment':
+      if (Array.isArray(block.actors)) {
+        block.actors.forEach((a, i) => {
+          if (isObj(a)) checkMedia(a.src, `${path}.actors[${i}].src`, issues);
+        });
+      }
+      if (Array.isArray(block.steps)) {
+        block.steps.forEach((s, i) => {
+          if (!isObj(s) || !Array.isArray(s.changes)) return;
+          s.changes.forEach((c, j) => {
+            if (isObj(c) && isObj(c.to)) checkMedia(c.to.src, `${path}.steps[${i}].changes[${j}].to.src`, issues);
+          });
+        });
+      }
+      break;
     case 'flip-card':
       if (Array.isArray(block.cards)) {
         block.cards.forEach((card, i) => {

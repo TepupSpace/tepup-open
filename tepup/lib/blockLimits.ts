@@ -61,3 +61,24 @@ export const LISTEN_LIMITS = {
   clips: 20,
   tiles: 16,
 } as const;
+
+/** Block "Biểu đồ" (`chart`): trần số nhãn, số dãy, số lát; vượt nữa thì biểu đồ không còn đọc được trên màn 390px. */
+export const CHART_LIMITS = {
+  points: 60,
+  series: 8,
+  slices: 12,
+} as const;
+
+/**
+ * Block "Thí nghiệm nhiều bước" (`experiment`).
+ * `ms`: chuyển động của một bước (tính cả delay) không quá 4 giây; mỗi bước là một đoạn ngắn rồi dừng.
+ * `caption`: ngưỡng mềm cho lời dẫn dưới sân khấu (editor cảnh báo), hai-ba dòng trên điện thoại.
+ */
+export const EXPERIMENT_LIMITS = {
+  steps: 12,
+  actors: 40,
+  changes: 60,
+  ms: 4000,
+  actorText: 80,
+  caption: 260,
+} as const;

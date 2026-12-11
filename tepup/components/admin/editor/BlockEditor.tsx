@@ -25,6 +25,7 @@ import PerspectiveSwitchBlockEditor from './PerspectiveSwitchBlockEditor';
 import HotColdGuessBlockEditor from './HotColdGuessBlockEditor';
 import RuleDiscoveryBlockEditor from './RuleDiscoveryBlockEditor';
 import BaseRateCrowdBlockEditor from './BaseRateCrowdBlockEditor';
+import JsonBlockEditor from './JsonBlockEditor';
 import PairMatchBlockEditor from './PairMatchBlockEditor';
 import FlipCardBlockEditor from './FlipCardBlockEditor';
 import SortBucketBlockEditor from './SortBucketBlockEditor';
@@ -84,6 +85,8 @@ const BLOCK_EDITOR_MAP: Record<string, React.ComponentType<{ block: any; onChang
   'hot-cold-guess': HotColdGuessBlockEditor,
   'rule-discovery': RuleDiscoveryBlockEditor,
   'base-rate-crowd': BaseRateCrowdBlockEditor,
+  chart: JsonBlockEditor,
+  experiment: JsonBlockEditor,
   'pair-match': PairMatchBlockEditor,
   'flip-card': FlipCardBlockEditor,
   'sort-bucket': SortBucketBlockEditor,

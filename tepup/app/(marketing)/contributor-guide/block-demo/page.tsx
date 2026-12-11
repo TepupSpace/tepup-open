@@ -1,6 +1,6 @@
 'use client';
 
-import { mockBiasDetectorFind, mockImageBiasDetector, mockBranchDiagnosis } from '@/lib/blocks/demo-mocks';
+import { mockBiasDetectorFind, mockImageBiasDetector, mockBranchDiagnosis, mockChartCombo, mockChartPie, mockExperiment } from '@/lib/blocks/demo-mocks';
 import Link from '@/components/ui/AppLink';
 import { ArrowLeft } from 'lucide-react';
 
@@ -15,6 +15,8 @@ import {
   HotColdGuessBlockComponent,
   RuleDiscoveryBlockComponent,
   BaseRateCrowdBlockComponent,
+  ChartBlockComponent,
+  ExperimentBlockComponent,
 } from '@/components/blocks';
 
 import type {
@@ -212,6 +214,9 @@ const SECTIONS: { label: string; node: React.ReactNode }[] = [
   { label: 'Hot / Cold Guess (C1)', node: <HotColdGuessBlockComponent block={mockHotColdGuess} /> },
   { label: 'Tìm quy luật 2-4-6 (C2)', node: <RuleDiscoveryBlockComponent block={mockRuleDiscovery} /> },
   { label: 'Đám đông tỉ lệ nền (B4)', node: <BaseRateCrowdBlockComponent block={mockBaseRateCrowd} /> },
+  { label: 'Biểu đồ: cột + đường', node: <ChartBlockComponent block={mockChartCombo} /> },
+  { label: 'Biểu đồ: vành khuyên', node: <ChartBlockComponent block={mockChartPie} /> },
+  { label: 'Thí nghiệm nhiều bước', node: <ExperimentBlockComponent block={mockExperiment} /> },
 ];
 
 export default function BlockDemoPage() {

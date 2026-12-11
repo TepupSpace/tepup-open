@@ -1,4 +1,5 @@
-import type { ImageBiasDetectorBlock, BranchDiagnosisBlock, ListenBlock } from '@/lib/types/content';
+import type { ImageBiasDetectorBlock, BranchDiagnosisBlock, ListenBlock, ChartBlock, ExperimentBlock } from '@/lib/types/content';
+export type { ChartBlock, ExperimentBlock };
 import type { CustomBlockInstance, CustomBlockTypeConfig } from '@/lib/types/custom-block';
 
 export interface TextBlock {
@@ -235,6 +236,8 @@ export type ContentBlock =
   | HotColdGuessBlock
   | RuleDiscoveryBlock
   | BaseRateCrowdBlock
+  | ChartBlock
+  | ExperimentBlock
   | PairMatchBlock
   | FlipCardBlock
   | SortBucketBlock

@@ -1,6 +1,6 @@
 'use client';
 
-import { mockBiasDetectorFind, mockImageBiasDetector, mockBranchDiagnosis } from '@/lib/blocks/demo-mocks';
+import { mockBiasDetectorFind, mockImageBiasDetector, mockBranchDiagnosis, mockChartCombo, mockChartPie, mockExperiment } from '@/lib/blocks/demo-mocks';
 import {
   CalculatorBlockComponent,
   SliderSimulatorBlockComponent,
@@ -12,6 +12,8 @@ import {
   HotColdGuessBlockComponent,
   RuleDiscoveryBlockComponent,
   BaseRateCrowdBlockComponent,
+  ChartBlockComponent,
+  ExperimentBlockComponent,
   PairMatchBlockComponent,
   FlipCardBlockComponent,
   SortBucketBlockComponent,
@@ -377,6 +379,13 @@ export default function DevBlocksPage() {
 
           <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">B4. Đám đông tỉ lệ nền</div>
           <BaseRateCrowdBlockComponent block={mockBaseRateCrowd} onComplete={() => console.log('BaseRateCrowd complete')} />
+
+          <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">Biểu đồ: cột nhóm + đường, trục phụ</div>
+          <ChartBlockComponent block={mockChartCombo} />
+          <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">Biểu đồ: vành khuyên</div>
+          <ChartBlockComponent block={mockChartPie} />
+          <div className="mb-2 mt-6 text-sm text-gray-500 font-medium">Thí nghiệm nhiều bước</div>
+          <ExperimentBlockComponent block={mockExperiment} onComplete={() => console.log('Experiment complete')} />
         </section>
 
         {/* NHÓM D */}

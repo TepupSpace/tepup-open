@@ -38,6 +38,8 @@ const WIDGET_TYPES = new Set([
   'perspective-switch',
   'hot-cold-guess',
   'rule-discovery',
+  'chart',
+  'experiment',
   'base-rate-crowd',
   'pair-match',
   'flip-card',

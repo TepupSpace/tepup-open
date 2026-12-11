@@ -98,6 +98,8 @@ async function main() {
       if (b.type === 'sort-bucket') inside.push(...(b.items ?? []).map((i: any) => i.text));
       if (b.type === 'listen') inside.push(...(b.options ?? []).map((o: any) => o.text), ...(b.clips ?? []).map((c: any) => c.meaning));
       if (b.type === 'rule-discovery') inside.push(...(b.options ?? []).map((o: any) => o.text));
+      if (b.type === 'chart') inside.push(...(b.series ?? []).map((s: any) => s.name), ...(b.pies ?? []).flatMap((p: any) => (p.slices ?? []).map((x: any) => x.label)));
+      if (b.type === 'experiment') inside.push(...(b.steps ?? []).flatMap((s: any) => [...(s.chart?.series ?? []).map((x: any) => x.name)]));
       if (b.type === 'base-rate-crowd') inside.push(...(b.groups ?? []).map((g: any) => g.label));
       if (b.type === 'perspective-switch') inside.push(...(b.question?.options ?? []).map((o: any) => o.text));
       const n = inside.filter((x) => typeof x === 'string' && /\]\(|https?:\/\//.test(x)).length;

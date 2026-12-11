@@ -509,6 +509,131 @@ export interface StepBreakBlock {
   label?: string;
 }
 
+/**
+ * Màu dùng trong biểu đồ và sân khấu thí nghiệm. Là tên dải màu Tailwind; component vẽ bằng
+ * `var(--color-<tên>-600)` nên chế độ tối tự đổi (app/reader.css). Không có các sắc mà
+ * BlockShell dùng làm màu nhấn (indigo, violet, purple, sky, cyan, fuchsia, pink): trong trang
+ * học giấy, những sắc đó bị trỏ về màu đỏ của thiết kế.
+ */
+export const CHART_COLORS = ['blue', 'amber', 'emerald', 'rose', 'orange', 'teal', 'red', 'lime', 'yellow', 'slate'] as const;
+export type ChartColor = (typeof CHART_COLORS)[number];
+
+export interface ChartAxis {
+  label?: string;
+  min?: number;
+  max?: number;
+  /** Đơn vị ghi sau số, vd. "%", "ly". */
+  unit?: string;
+}
+
+export interface ChartSeries {
+  name: string;
+  kind: 'bar' | 'line' | 'area' | 'scatter';
+  /** bar/line/area: một số cho mỗi `categories[i]` (null = thiếu). scatter: các điểm (x, y). */
+  data: (number | null)[] | { x: number; y: number }[];
+  color: ChartColor;
+  /** Trục bên phải (trục phụ). Mặc định trục trái. */
+  axis?: 'left' | 'right';
+  /** Các dãy cột cùng `stack` thì chồng lên nhau. */
+  stack?: string;
+}
+
+/**
+ * Biểu đồ dữ liệu (Recharts). `cartesian`: cột/đường/miền/phân tán, kết hợp được, có trục phụ.
+ * `pie`: tròn hoặc vành khuyên (`donut`). Chữ là markdown inline.
+ */
+export interface ChartBlock {
+  type: 'chart';
+  title?: string;
+  caption?: string;
+  variant: 'cartesian' | 'pie';
+  /** Cột ngang. Chỉ cho cartesian. */
+  orientation?: 'vertical' | 'horizontal';
+  categories?: string[];
+  series?: ChartSeries[];
+  axes?: { left?: ChartAxis; right?: ChartAxis; x?: { label?: string; unit?: string } };
+  /** pie: 1-4 hình tròn đặt cạnh nhau (vd. ba tỉ lệ khác gốc). Vành khuyên thì giữa hình ghi % của lát đầu. */
+  pies?: { label?: string; slices: { label: string; value: number; color: ChartColor }[] }[];
+  donut?: boolean;
+  /** Dòng nguồn dưới biểu đồ, markdown inline (cho phép /tv/). */
+  source?: string;
+}
+
+export const STICK_POSES = ['stand', 'raise-hand', 'point', 'talk', 'think', 'shrug', 'head-down', 'sit', 'write', 'wave'] as const;
+export type StickPose = (typeof STICK_POSES)[number];
+export const STICK_MOODS = ['neutral', 'happy', 'worried', 'surprised', 'awkward', 'sad'] as const;
+export type StickMood = (typeof STICK_MOODS)[number];
+
+/** Thuộc tính một diễn viên có thể đổi giữa các bước (mọi số theo hệ toạ độ của sân khấu). */
+export interface ExperimentActorProps {
+  x?: number;
+  y?: number;
+  scale?: number;
+  rotate?: number;
+  opacity?: number;
+  /** Màu nét/chữ; 'ink' = màu chữ chính. */
+  color?: ChartColor | 'ink';
+  /** Màu nền (rect, circle, bubble); 'paper' = nền thẻ, 'none' = không tô. */
+  fill?: ChartColor | 'ink' | 'paper' | 'none';
+  w?: number;
+  h?: number;
+  r?: number;
+  /** line/arrow: điểm cuối. */
+  x2?: number;
+  y2?: number;
+  /** text, bubble: chữ thường (không markdown). */
+  text?: string;
+  /** Cỡ chữ theo đơn vị sân khấu. */
+  size?: number;
+  pose?: StickPose;
+  mood?: StickMood;
+  /** stick: quay mặt sang trái. */
+  flip?: boolean;
+  /** path: chỉ lệnh path SVG (M, L, Q, C, A, Z… và số). */
+  d?: string;
+  /** image: URL trong allowlist media. */
+  src?: string;
+}
+
+export interface ExperimentActor extends ExperimentActorProps {
+  id: string;
+  kind: 'stick' | 'rect' | 'circle' | 'line' | 'arrow' | 'text' | 'bubble' | 'path' | 'image';
+  /** image: chữ thay thế. */
+  alt?: string;
+}
+
+export interface ExperimentChange {
+  actor: string;
+  /** ms tính từ lúc bước bắt đầu. */
+  delay?: number;
+  /** ms chuyển động; 0 = đổi ngay. */
+  dur?: number;
+  to: ExperimentActorProps;
+}
+
+export interface ExperimentStep {
+  /** Lời dẫn dưới sân khấu, markdown inline. */
+  caption: string;
+  /** Mô tả khung hình cuối bước cho trình đọc màn hình. */
+  alt: string;
+  changes?: ExperimentChange[];
+  /** Bước kết quả: biểu đồ thay cho sân khấu. */
+  chart?: Omit<ChartBlock, 'type'>;
+}
+
+/**
+ * Thí nghiệm nhiều bước: một sân khấu vector, người học bấm Tiếp/Lùi ngay trong block.
+ * Mỗi bước có thể kèm một đoạn chuyển động ngắn rồi dừng. Hoàn toàn là dữ liệu, không có code.
+ * Trạng thái của bước N = trạng thái ban đầu của `actors` cộng dồn `changes` của bước 1..N.
+ */
+export interface ExperimentBlock {
+  type: 'experiment';
+  title: string;
+  stage: { width: number; height: number };
+  actors: ExperimentActor[];
+  steps: ExperimentStep[];
+}
+
 type ContentBlockUnion =
   | TextBlock
   | ImageBlock
@@ -525,6 +650,8 @@ type ContentBlockUnion =
   | HotColdGuessBlock
   | RuleDiscoveryBlock
   | BaseRateCrowdBlock
+  | ChartBlock
+  | ExperimentBlock
   | PairMatchBlock
   | FlipCardBlock
   | SortBucketBlock

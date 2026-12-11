@@ -21,6 +21,7 @@ import type {
   CheckListItem,
 } from '@/lib/types/content';
 import { PAIR_MATCH_LIMITS, FLIP_CARD_LIMITS, LISTEN_LIMITS } from '@/lib/blockLimits';
+import { chartBlockSchema, experimentBlockSchema } from './chart-experiment';
 import { MAX_EXPR_LENGTH, evaluateCondition } from '@/lib/security/safe-expr';
 import { NO_BIAS, splitSentences, sentenceOfSegments } from '@/lib/blocks/bias-detector';
 
@@ -932,6 +933,8 @@ export const BLOCK_SCHEMAS = {
   'hot-cold-guess': hotColdGuessBlockSchema,
   'rule-discovery': ruleDiscoveryBlockSchema,
   'base-rate-crowd': baseRateCrowdBlockSchema,
+  chart: chartBlockSchema,
+  experiment: experimentBlockSchema,
   'pair-match': pairMatchBlockSchema,
   'flip-card': flipCardBlockSchema,
   'sort-bucket': sortBucketBlockSchema,
@@ -1405,6 +1408,8 @@ export const STRICT_BLOCK_SCHEMAS = {
     options: arr(choiceOption, L.options),
     explanation: textStr,
   }),
+  chart: chartBlockSchema,
+  experiment: experimentBlockSchema,
   'base-rate-crowd': z
     .object({
       ...idField,
