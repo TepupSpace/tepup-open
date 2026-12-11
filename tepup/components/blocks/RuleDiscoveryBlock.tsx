@@ -159,7 +159,7 @@ export default function RuleDiscoveryBlockComponent({ block, onComplete }: Props
       {!committed && (
         <div className="mb-4">
           <label htmlFor={`${uid}-input`} className="block text-sm font-medium text-gray-600 mb-1.5">
-            Nhập ba số (ví dụ: 1, 5, 9)
+            Nhập ba số
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -179,7 +179,6 @@ export default function RuleDiscoveryBlockComponent({ block, onComplete }: Props
                   handleTest();
                 }
               }}
-              placeholder="Ví dụ: 1, 5, 9"
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${uid}-error` : undefined}
               className="flex-1 min-w-0 rounded-full border-2 border-gray-300 px-4 py-2.5 text-lg tabular-nums focus:border-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
